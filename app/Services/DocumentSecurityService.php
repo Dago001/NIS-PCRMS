@@ -14,8 +14,10 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Intervention\Image\ImageManager;
 use Intervention\Image\Drivers\Gd\Driver as GdDriver;
+use Intervention\Image\Encoders\JpegEncoder;
+use Intervention\Image\Encoders\PngEncoder;
+use Intervention\Image\ImageManager;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -191,15 +193,18 @@ class DocumentSecurityService
         if (in_array($detectedMime, ['image/jpeg', 'image/png'], true)) {
             try {
                 $manager = new ImageManager(new GdDriver());
-                $image = $manager->read($rawBytes);
+                $image = method_exists($manager, 'decodeBinary')
+                    ? $manager->decodeBinary($rawBytes)
+                    : $manager->read($rawBytes);
                 if ($image->width() > 2400) {
                     $image->scaleDown(width: 2400);
                 }
                 $encoded = $detectedMime === 'image/png'
-                    ? $image->toPng()->toString()
-                    : $image->toJpeg(quality: 88)->toString();
+                    ? $image->encode(new PngEncoder())->toString()
+                    : $image->encode(new JpegEncoder(quality: 88))->toString();
                 $rawBytes = $encoded;
-            } catch (\Throwable) {
+            } catch (\Throwable $e) {
+                report($e);
                 throw new RuntimeException('Image failed integrity verification and could not be safely processed.');
             }
         }

@@ -469,6 +469,27 @@ class SecurityAndAccessControlTest extends TestCase
         $download->assertOk();
         $this->assertStringContainsString('SENSITIVE-SECRET-MARKER-9988', $download->streamedContent());
         $this->assertSame(1, DocumentAccessLog::where('document_id', $doc->id)->count());
+
+        // 4. Valid JPEG and PNG raster images are safely decoded, re-encoded (EXIF stripped), and stored encrypted
+        $validJpg = UploadedFile::fake()->image('biodata.jpg', 400, 300);
+        $this->actingAs($records)
+            ->post(route('passports.documents.upload', $passport), [
+                'document_type' => 'biodata_page',
+                'title' => 'Biodata JPEG Scan',
+                'document_file' => $validJpg,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $validPng = UploadedFile::fake()->image('endorsement.png', 320, 240);
+        $this->actingAs($records)
+            ->post(route('passports.documents.upload', $passport), [
+                'document_type' => 'passport_photo',
+                'title' => 'Passport Photo PNG',
+                'document_file' => $validPng,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(3, $passport->documents()->count());
     }
 
     public function test_audit_log_immutability_at_application_and_mysql_trigger_levels(): void
