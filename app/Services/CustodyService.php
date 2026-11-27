@@ -128,7 +128,7 @@ class CustodyService
 
             if ($requiresApproval) {
                 $this->notifications->notifyRoles(
-                    roleNames: ['Unit Commander', 'System Administrator'],
+                    roleNames: ['Unit Commander', 'System Administrator', 'Super Admin'],
                     title: "External Transfer Approval Required ({$transferRequest->request_ref})",
                     message: "Passport {$locked->tracking_number} transfer ({$txnType->label()}) requested by {$initiator->display_identity} requires command approval.",
                     category: 'custody',
@@ -277,7 +277,7 @@ class CustodyService
                 throw new DomainException('This transfer request is not awaiting custody acknowledgement.');
             }
 
-            if ($locked->to_officer_id !== $recipient->id && ! $recipient->hasRole('System Administrator')) {
+            if ($locked->to_officer_id !== $recipient->id && ! $recipient->hasAnyRole(['System Administrator', 'Super Admin'])) {
                 throw new DomainException('Only the designated receiving officer may acknowledge receipt of this passport.');
             }
 

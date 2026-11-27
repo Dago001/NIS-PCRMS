@@ -39,7 +39,7 @@
                             </td>
                             <td class="small">{{ $req->reason }}</td>
                             <td class="text-end">
-                                @if(auth()->id() === $req->to_officer_id || auth()->user()->hasRole('System Administrator'))
+                                @if(auth()->id() === $req->to_officer_id || auth()->user()->hasAnyRole(['System Administrator', 'Super Admin']))
                                     <form method="POST" action="{{ route('custody.acknowledge', $req) }}" class="d-inline-flex gap-1 align-items-center">
                                         @csrf
                                         <input type="text" name="acknowledgement_notes" class="form-control form-control-sm" style="width:160px;" placeholder="Receipt note...">

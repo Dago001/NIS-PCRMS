@@ -281,7 +281,7 @@ class StorageService
 
             if ($discrepancyCount > 0) {
                 $this->notifications->notifyRoles(
-                    roleNames: ['Unit Commander', 'Audit Officer', 'System Administrator'],
+                    roleNames: ['Unit Commander', 'Audit Officer', 'System Administrator', 'Super Admin'],
                     title: "Storage Inventory Discrepancy Detected ({$reconciliation->reconciliation_ref})",
                     message: "Physical inventory audit flagged {$discrepancyCount} discrepancy(ies) in room #{$data['storage_room_id']} (Expected {$expectedCount}, Verified {$verifiedCount}). Immediate review required.",
                     category: 'storage',

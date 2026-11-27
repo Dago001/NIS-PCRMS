@@ -16,6 +16,7 @@ return [
         'password_expiry_days' => (int) env('NIS_PASSWORD_EXPIRY_DAYS', 90),
         'mfa_required_all_users' => true,
         'mfa_required_roles' => [
+            'Super Admin',
             'System Administrator',
             'Unit Commander',
             'Records Officer',

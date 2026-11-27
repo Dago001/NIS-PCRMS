@@ -203,7 +203,7 @@ class ReleaseService
                 );
 
                 $this->notifications->notifyRoles(
-                    roleNames: ['Unit Commander', 'System Administrator'],
+                    roleNames: ['Unit Commander', 'System Administrator', 'Super Admin'],
                     title: "Release Approval Required ({$locked->request_ref})",
                     message: "Passport {$passport->tracking_number} passed verification and awaits supervisor release approval.",
                     category: 'release',

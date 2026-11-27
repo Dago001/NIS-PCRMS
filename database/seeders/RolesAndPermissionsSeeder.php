@@ -78,6 +78,8 @@ class RolesAndPermissionsSeeder extends Seeder
         }
 
         $roleMatrix = [
+            'Super Admin' => $permissions,
+
             'System Administrator' => $permissions,
 
             'Unit Commander' => [

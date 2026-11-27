@@ -60,6 +60,10 @@ class UserManagementController extends Controller
             'must_change_password' => ['nullable', 'boolean'],
         ], NisValidation::messages());
 
+        if ($validated['role'] === 'Super Admin' && ! $request->user()->hasRole('Super Admin')) {
+            return back()->withErrors(['role' => 'Only a Super Admin can assign the Super Admin role.']);
+        }
+
         $officer = User::create([
             'name' => trim($validated['name']),
             'service_number' => trim($validated['service_number']),
@@ -109,6 +113,10 @@ class UserManagementController extends Controller
             'account_status' => ['required', 'in:active,inactive,suspended,locked'],
         ]);
 
+        if (($user->hasRole('Super Admin') || $validated['role'] === 'Super Admin') && ! $request->user()->hasRole('Super Admin')) {
+            abort(403, 'Only a Super Admin can modify or assign Super Admin accounts.');
+        }
+
         if ($user->id === $request->user()->id) {
             if ($validated['account_status'] !== 'active') {
                 return back()->withErrors(['account_status' => 'You cannot deactivate or suspend your own active administrator account.']);
@@ -156,6 +164,10 @@ class UserManagementController extends Controller
     public function forcePasswordReset(Request $request, User $user): RedirectResponse
     {
         abort_unless($request->user()->can('users.manage'), 403);
+
+        if ($user->hasRole('Super Admin') && ! $request->user()->hasRole('Super Admin')) {
+            abort(403, 'Only a Super Admin can reset a Super Admin password.');
+        }
 
         $validated = $request->validate([
             'temporary_password' => NisValidation::passwordRules(confirmed: false),

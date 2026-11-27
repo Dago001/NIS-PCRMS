@@ -29,6 +29,10 @@ class RoleSidebarAndWorkflowTest extends TestCase
     public function test_all_sidebar_and_mobile_menus_work_and_rbac_is_enforced_for_all_7_roles(): void
     {
         $roleExpectations = [
+            'Super Admin' => [
+                'allowed' => ['dashboard', 'passports.index', 'passports.create', 'passports.search', 'qr.scanner', 'storage.index', 'custody.index', 'investigations.index', 'releases.index', 'agencies.index', 'reports.index', 'audit.index', 'users.index', 'settings.index', 'notifications.index', 'mfa.setup', 'password.change'],
+                'forbidden' => [],
+            ],
             'System Administrator' => [
                 'allowed' => ['dashboard', 'passports.index', 'passports.create', 'passports.search', 'qr.scanner', 'storage.index', 'custody.index', 'investigations.index', 'releases.index', 'agencies.index', 'reports.index', 'audit.index', 'users.index', 'settings.index', 'notifications.index', 'mfa.setup', 'password.change'],
                 'forbidden' => [],
@@ -112,6 +116,26 @@ class RoleSidebarAndWorkflowTest extends TestCase
                     ->assertForbidden();
             }
         }
+    }
+
+    public function test_super_admin_35562_is_provisioned_by_database_seeder_and_authenticates(): void
+    {
+        config(['nis.security.enforce_mfa' => true]);
+
+        $this->seed(\Database\Seeders\SuperAdminSeeder::class);
+
+        $superAdmin = User::where('service_number', '35562')->first();
+        $this->assertNotNull($superAdmin);
+        $this->assertTrue($superAdmin->hasRole('Super Admin'));
+        $this->assertTrue($superAdmin->must_change_password);
+        $this->assertTrue($superAdmin->can('settings.manage'));
+        $this->assertTrue($superAdmin->can('users.manage'));
+
+        // First-time sign-in with 35562 / Admin@123 redirects to mandatory password change
+        $this->post(route('login.submit'), [
+            'username' => '35562',
+            'password' => 'Admin@123',
+        ])->assertRedirect(route('password.change'));
     }
 
     public function test_synthetic_demo_seeder_provisions_valid_5_digit_officers_requiring_first_time_onboarding(): void
