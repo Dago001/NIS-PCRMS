@@ -1,0 +1,960 @@
+@import "bootstrap/dist/css/bootstrap.min.css";
+
+/* ==========================================================================
+   NIS-PCRMS Enterprise Design System
+   Nigeria Immigration Service — Document Fraud Unit
+   Built on Bootstrap 5 grid/utilities with bespoke government RMS styling.
+   Target: WCAG 2.2 AA | Mobile-first (320px -> 1920px)
+   ========================================================================== */
+
+:root {
+    --nis-green: #207027;
+    --nis-green-dark: #16521C;
+    --nis-green-deep: #123816;
+    --nis-green-soft: #ECF5ED;
+    --nis-green-border: #C5DEC7;
+
+    --nis-white: #FFFFFF;
+    --nis-charcoal: #202923;
+    --nis-bg: #F5F7F5;
+    --nis-surface-subtle: #FAFBF9;
+    --nis-border: #E1E6E2;
+    --nis-border-strong: #CBD3CD;
+    --nis-text-secondary: #5A665D; /* >= 5.7:1 contrast on white (WCAG AA+) */
+    --nis-text-muted: #68736B;     /* >= 4.78:1 contrast on white (WCAG AA) */
+
+    --nis-danger: #B42318;
+    --nis-danger-bg: #FEF3F2;
+    --nis-danger-border: #FECDCA;
+
+    --nis-warning: #9A5B00;
+    --nis-warning-bg: #FFF9EB;
+    --nis-warning-border: #FDE2A7;
+
+    --nis-info: #175CD3;
+    --nis-info-bg: #EFF8FF;
+    --nis-info-border: #B2DDFF;
+
+    --nis-purple: #5925DC;
+    --nis-purple-bg: #F4F3FF;
+    --nis-purple-border: #D9D6FE;
+
+    --nis-sidebar-width: 260px;
+    --nis-topbar-height: 60px;
+    --nis-radius-sm: 4px;
+    --nis-radius: 6px;
+    --nis-font: "Inter", Arial, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background-color: var(--nis-bg);
+    color: var(--nis-charcoal);
+    font-family: var(--nis-font);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+
+/* Accessibility Skip Link & Focus Outlines */
+.nis-skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 2000;
+    background: var(--nis-green);
+    color: var(--nis-white);
+    padding: 10px 16px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.nis-skip-link:focus {
+    left: 12px;
+    top: 12px;
+    border-radius: var(--nis-radius-sm);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--nis-green);
+    outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Application Shell (Mobile-First Drawer + Desktop Fixed Rail)
+   ========================================================================== */
+.nis-app-shell {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+}
+
+.nis-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--nis-sidebar-width);
+    background-color: var(--nis-charcoal);
+    color: #E7EDE8;
+    z-index: 1050;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(-100%);
+    transition: transform 0.22s ease-out;
+    border-right: 1px solid #2E3B33;
+}
+
+.nis-sidebar.is-open {
+    transform: translateX(0);
+}
+
+.nis-sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 24, 18, 0.55);
+    z-index: 1040;
+}
+
+.nis-sidebar-backdrop.is-open {
+    display: block;
+}
+
+.nis-sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    min-height: var(--nis-topbar-height);
+    background-color: #17201A;
+    border-bottom: 1px solid #2E3B33;
+}
+
+.nis-brand-emblem {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--nis-radius-sm);
+    background-color: var(--nis-green);
+    color: var(--nis-white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.nis-brand-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--nis-white);
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+}
+
+.nis-brand-subtitle {
+    font-size: 11px;
+    color: #9FB0A4;
+    line-height: 1.2;
+    margin-top: 2px;
+}
+
+.nis-sidebar-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 8px 20px;
+}
+
+.nis-nav-group-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #889B8E;
+    padding: 14px 12px 6px;
+}
+
+.nis-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    min-height: 40px;
+    border-radius: var(--nis-radius-sm);
+    color: #D5E0D8;
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 500;
+    margin-bottom: 2px;
+    transition: background-color 0.14s ease, color 0.14s ease;
+    border-left: 3px solid transparent;
+}
+
+.nis-nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: var(--nis-white);
+}
+
+.nis-nav-link.is-active {
+    background-color: rgba(32, 112, 39, 0.28);
+    color: var(--nis-white);
+    font-weight: 600;
+    border-left-color: #46B951;
+}
+
+.nis-nav-link svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    opacity: 0.88;
+}
+
+.nis-sidebar-footer {
+    padding: 12px 14px;
+    border-top: 1px solid #2E3B33;
+    background: #17201A;
+    font-size: 11.5px;
+    color: #9FB0A4;
+}
+
+/* Main Column */
+.nis-main-wrapper {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+/* Top Navigation Bar */
+.nis-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    min-height: var(--nis-topbar-height);
+    background-color: var(--nis-white);
+    border-bottom: 1px solid var(--nis-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 16px;
+}
+
+.nis-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.nis-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--nis-border);
+    background: var(--nis-white);
+    color: var(--nis-charcoal);
+    border-radius: var(--nis-radius-sm);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.nis-topbar-page-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--nis-charcoal);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nis-global-search {
+    display: none;
+    position: relative;
+    width: 300px;
+    max-width: 100%;
+}
+
+.nis-global-search input {
+    width: 100%;
+    height: 36px;
+    padding: 0 12px 0 34px;
+    font-size: 13px;
+    border: 1px solid var(--nis-border-strong);
+    border-radius: var(--nis-radius-sm);
+    background: var(--nis-bg);
+    color: var(--nis-charcoal);
+}
+
+.nis-global-search input:focus {
+    background: var(--nis-white);
+    border-color: var(--nis-green);
+}
+
+.nis-global-search .nis-search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 15px;
+    height: 15px;
+    color: var(--nis-text-muted);
+    pointer-events: none;
+}
+
+.nis-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.nis-icon-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--nis-radius-sm);
+    border: 1px solid var(--nis-border);
+    background: var(--nis-white);
+    color: var(--nis-charcoal);
+    text-decoration: none;
+}
+
+.nis-icon-btn:hover {
+    background: var(--nis-bg);
+    color: var(--nis-green);
+}
+
+.nis-notif-dot {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 99px;
+    background: var(--nis-danger);
+    color: var(--nis-white);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+}
+
+.nis-officer-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    min-height: 38px;
+    border: 1px solid var(--nis-border);
+    border-radius: var(--nis-radius-sm);
+    background: var(--nis-white);
+    color: var(--nis-charcoal);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.nis-officer-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--nis-radius-sm);
+    background: var(--nis-green-soft);
+    color: var(--nis-green-dark);
+    border: 1px solid var(--nis-green-border);
+    font-weight: 700;
+    font-size: 11.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.nis-officer-meta {
+    display: none;
+    text-align: left;
+    line-height: 1.2;
+}
+
+.nis-officer-name {
+    font-weight: 600;
+    font-size: 12.5px;
+    color: var(--nis-charcoal);
+}
+
+.nis-officer-sub {
+    font-size: 11px;
+    color: var(--nis-text-muted);
+}
+
+/* Main Content Area */
+.nis-main-content {
+    flex: 1;
+    padding: 16px;
+    max-width: 1600px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+@media (min-width: 768px) {
+    .nis-global-search {
+        display: block;
+    }
+
+    .nis-officer-meta {
+        display: block;
+    }
+
+    .nis-main-content {
+        padding: 20px 24px 32px;
+    }
+}
+
+@media (min-width: 992px) {
+    .nis-sidebar {
+        transform: translateX(0);
+    }
+
+    .nis-sidebar-backdrop {
+        display: none !important;
+    }
+
+    .nis-main-wrapper {
+        margin-left: var(--nis-sidebar-width);
+        width: calc(100% - var(--nis-sidebar-width));
+    }
+
+    .nis-menu-toggle {
+        display: none;
+    }
+}
+
+/* ==========================================================================
+   Page Headers, Panels & Structural Hierarchy (Enterprise RMS Style)
+   ========================================================================== */
+.nis-page-header {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--nis-border);
+}
+
+@media (min-width: 768px) {
+    .nis-page-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+.nis-page-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--nis-charcoal);
+    letter-spacing: -0.01em;
+}
+
+.nis-page-subtitle {
+    margin: 3px 0 0;
+    font-size: 13px;
+    color: var(--nis-text-secondary);
+}
+
+.nis-page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.nis-panel {
+    background: var(--nis-white);
+    border: 1px solid var(--nis-border);
+    border-radius: var(--nis-radius);
+    margin-bottom: 16px;
+}
+
+.nis-panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--nis-border);
+    background-color: var(--nis-surface-subtle);
+    border-radius: var(--nis-radius) var(--nis-radius) 0 0;
+}
+
+.nis-panel-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--nis-charcoal);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.nis-panel-body {
+    padding: 16px;
+}
+
+/* Structured Definition Lists (Key-Value Records) */
+.nis-dl-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px 20px;
+}
+
+@media (min-width: 576px) {
+    .nis-dl-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 992px) {
+    .nis-dl-grid.cols-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.nis-dl-item {
+    border-bottom: 1px solid #EEF2EF;
+    padding-bottom: 8px;
+}
+
+.nis-dl-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--nis-text-muted);
+    margin-bottom: 2px;
+}
+
+.nis-dl-value {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--nis-charcoal);
+    word-break: break-word;
+}
+
+/* KPI Metric Strip (Structured, Non-Decorative) */
+.nis-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+@media (min-width: 768px) {
+    .nis-kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1400px) {
+    .nis-kpi-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+}
+
+.nis-kpi-tile {
+    background: var(--nis-white);
+    border: 1px solid var(--nis-border);
+    border-radius: var(--nis-radius);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.nis-kpi-tile.is-primary {
+    border-left: 3px solid var(--nis-green);
+}
+
+.nis-kpi-tile.is-danger {
+    border-left: 3px solid var(--nis-danger);
+}
+
+.nis-kpi-tile.is-warning {
+    border-left: 3px solid var(--nis-warning);
+}
+
+.nis-kpi-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--nis-text-secondary);
+    line-height: 1.3;
+}
+
+.nis-kpi-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--nis-charcoal);
+    margin-top: 6px;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.nis-kpi-sub {
+    font-size: 11px;
+    color: var(--nis-text-muted);
+    margin-top: 4px;
+}
+
+/* ==========================================================================
+   Buttons (Custom Enterprise Overrides)
+   ========================================================================== */
+.btn-nis-primary {
+    background-color: var(--nis-green);
+    border: 1px solid var(--nis-green);
+    color: var(--nis-white);
+    font-weight: 600;
+    font-size: 13.5px;
+    padding: 7px 14px;
+    border-radius: var(--nis-radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 38px;
+}
+
+.btn-nis-primary:hover,
+.btn-nis-primary:focus {
+    background-color: var(--nis-green-dark);
+    border-color: var(--nis-green-dark);
+    color: var(--nis-white);
+}
+
+.btn-nis-secondary {
+    background-color: var(--nis-white);
+    border: 1px solid var(--nis-border-strong);
+    color: var(--nis-charcoal);
+    font-weight: 600;
+    font-size: 13.5px;
+    padding: 7px 14px;
+    border-radius: var(--nis-radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 38px;
+}
+
+.btn-nis-secondary:hover {
+    background-color: var(--nis-bg);
+    border-color: #9EAD9F;
+    color: var(--nis-charcoal);
+}
+
+.btn-nis-danger {
+    background-color: var(--nis-danger);
+    border: 1px solid var(--nis-danger);
+    color: var(--nis-white);
+    font-weight: 600;
+    font-size: 13.5px;
+    padding: 7px 14px;
+    border-radius: var(--nis-radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 38px;
+}
+
+.btn-nis-danger:hover {
+    background-color: #911B13;
+    border-color: #911B13;
+    color: var(--nis-white);
+}
+
+.btn-nis-sm {
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: 12.5px;
+}
+
+/* ==========================================================================
+   Operational Data Tables (Desktop Dense + Mobile Accessible)
+   ========================================================================== */
+.nis-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.nis-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+    font-size: 13.25px;
+}
+
+.nis-table thead th {
+    background-color: #F0F4F1;
+    color: var(--nis-charcoal);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--nis-border-strong);
+    white-space: nowrap;
+    text-align: left;
+}
+
+.nis-table tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--nis-border);
+    vertical-align: middle;
+    color: var(--nis-charcoal);
+}
+
+.nis-table tbody tr:hover {
+    background-color: #F8FAF8;
+}
+
+.nis-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12.5px;
+    letter-spacing: 0.01em;
+}
+
+/* Status Labels (Meaningful Semantic Badges) */
+.nis-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+
+.nis-badge-success { background: var(--nis-green-soft); color: var(--nis-green-dark); border-color: var(--nis-green-border); }
+.nis-badge-danger  { background: var(--nis-danger-bg); color: var(--nis-danger); border-color: var(--nis-danger-border); }
+.nis-badge-warning,
+.nis-badge-amber   { background: var(--nis-warning-bg); color: var(--nis-warning); border-color: var(--nis-warning-border); }
+.nis-badge-info,
+.nis-badge-blue    { background: var(--nis-info-bg); color: var(--nis-info); border-color: var(--nis-info-border); }
+.nis-badge-purple  { background: var(--nis-purple-bg); color: var(--nis-purple); border-color: var(--nis-purple-border); }
+.nis-badge-teal    { background: #ECFDF3; color: #027A48; border-color: #ABEFC6; }
+.nis-badge-slate,
+.nis-badge-neutral { background: #F2F4F3; color: #3E4A42; border-color: #D6DDD8; }
+
+/* ==========================================================================
+   Enterprise Forms (Touch-Friendly Mobile + Structured Desktop)
+   ========================================================================== */
+.form-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--nis-charcoal);
+    margin-bottom: 4px;
+}
+
+.form-control,
+.form-select {
+    font-size: 13.5px;
+    min-height: 38px;
+    border: 1px solid var(--nis-border-strong);
+    border-radius: var(--nis-radius-sm);
+    color: var(--nis-charcoal);
+    background-color: var(--nis-white);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--nis-green);
+    box-shadow: 0 0 0 3px rgba(32, 112, 39, 0.14);
+}
+
+.nis-form-section-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--nis-green-dark);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+    border-bottom: 2px solid var(--nis-green-soft);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Enterprise Tabs */
+.nis-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 2px;
+    border-bottom: 1px solid var(--nis-border-strong);
+    margin-bottom: 16px;
+}
+
+.nis-tabs .nav-link {
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--nis-text-secondary);
+    white-space: nowrap;
+    background: transparent;
+}
+
+.nis-tabs .nav-link:hover {
+    color: var(--nis-charcoal);
+    background: var(--nis-bg);
+}
+
+.nis-tabs .nav-link.active {
+    color: var(--nis-green);
+    border-bottom-color: var(--nis-green);
+    background: transparent;
+}
+
+/* Workflow Stepper (Release Management 11-Step Governance) */
+.nis-stepper {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.nis-step {
+    padding: 10px 12px;
+    border: 1px solid var(--nis-border);
+    border-radius: var(--nis-radius-sm);
+    background: var(--nis-white);
+    font-size: 12px;
+}
+
+.nis-step.is-done {
+    border-color: var(--nis-green-border);
+    background: var(--nis-green-soft);
+    color: var(--nis-green-dark);
+}
+
+.nis-step.is-current {
+    border-color: var(--nis-green);
+    border-width: 2px;
+    font-weight: 700;
+}
+
+/* Alerts */
+.nis-alert {
+    padding: 12px 14px;
+    border-radius: var(--nis-radius-sm);
+    border: 1px solid var(--nis-border);
+    margin-bottom: 14px;
+    font-size: 13.5px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.nis-alert-success { background: var(--nis-green-soft); border-color: var(--nis-green-border); color: var(--nis-green-dark); }
+.nis-alert-danger  { background: var(--nis-danger-bg); border-color: var(--nis-danger-border); color: var(--nis-danger); }
+.nis-alert-warning { background: var(--nis-warning-bg); border-color: var(--nis-warning-border); color: var(--nis-warning); }
+.nis-alert-info    { background: var(--nis-info-bg); border-color: var(--nis-info-border); color: var(--nis-info); }
+
+/* Auth Pages (Dedicated Government Sign-In Layout) */
+.nis-auth-page {
+    min-height: 100vh;
+    background-color: var(--nis-bg);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px 14px;
+}
+
+.nis-auth-box {
+    width: 100%;
+    max-width: 440px;
+    background: var(--nis-white);
+    border: 1px solid var(--nis-border-strong);
+    border-top: 4px solid var(--nis-green);
+    border-radius: var(--nis-radius);
+    padding: 26px 24px;
+}
+
+/* QR Camera Viewport */
+.nis-qr-viewport {
+    width: 100%;
+    max-width: 480px;
+    aspect-ratio: 4 / 3;
+    background: #141A16;
+    border-radius: var(--nis-radius);
+    overflow: hidden;
+    position: relative;
+    border: 1px solid var(--nis-border-strong);
+}
+
+.nis-qr-viewport video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Storage Tree Hierarchy */
+.nis-tree-level {
+    border-left: 2px solid var(--nis-border);
+    padding-left: 14px;
+    margin-left: 6px;
+    margin-top: 8px;
+}
+
+/* Print Rules */
+@media print {
+    .nis-sidebar,
+    .nis-topbar,
+    .no-print {
+        display: none !important;
+    }
+
+    .nis-main-wrapper {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+
+    .nis-panel {
+        border: 1px solid #999;
+        break-inside: avoid;
+    }
+}
