@@ -19,15 +19,13 @@
 </head>
 <body class="nis-auth-body">
 <div class="nis-auth-shell">
-    {{-- Animated 5-image showcase panel (left column on desktop, native hero banner on mobile app view) --}}
     <div class="nis-auth-media-col">
-        <x-auth-showcase :badge="$showcaseBadge ?? 'Nigeria Immigration Service • DFU'" />
+        <x-auth-showcase />
     </div>
 
-    {{-- Form Column (right column on desktop, rounded native app bottom-sheet on mobile) --}}
     <div class="nis-auth-form-col">
         <div class="nis-auth-box">
-            <div class="d-flex align-items-center gap-3 pb-3 mb-3" style="border-bottom: 1px solid var(--nis-border);">
+            <div class="d-flex align-items-center gap-3 pb-3 mb-4" style="border-bottom: 1px solid var(--nis-border);">
                 <picture class="flex-shrink-0">
                     <source srcset="{{ asset('images/nis-logo.webp') }}" type="image/webp">
                     <img src="{{ asset('images/nis-logo.png') }}" alt="Nigeria Immigration Service Logo" class="nis-logo-img nis-logo-md" width="44" height="44">
@@ -52,7 +50,7 @@
         </div>
 
         <footer class="nis-auth-footer">
-            Internal Government Records Management Application. Authorised Nigeria Immigration Service personnel only. All access and transactions are monitored and logged.
+            Nigeria Immigration Service — Authorised Personnel Only
         </footer>
     </div>
 </div>

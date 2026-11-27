@@ -5,23 +5,12 @@
 @if($isOnboarding ?? false)
     @extends('layouts.guest')
 
-    @section('title', 'Link Google Authenticator — Step 2 of 2')
+    @section('title', 'Google Authenticator Setup')
 
     @section('content')
-        <div class="nis-onboarding-steps mb-3" aria-label="First-time login steps">
-            <div class="nis-onboarding-step is-done">
-                <span class="nis-step-num">✓</span>
-                <span>Password Set</span>
-            </div>
-            <div class="nis-onboarding-step is-active">
-                <span class="nis-step-num">2</span>
-                <span>Google Authenticator</span>
-            </div>
-        </div>
-
         <h1 class="h5 fw-bold mb-1">Link Google Authenticator</h1>
         <p class="small mb-3" style="color:var(--nis-text-secondary);">
-            Scan the QR code below with the <strong>Google Authenticator</strong> app on your phone, then enter the 6-digit code to activate your account.
+            Scan the QR code with Google Authenticator and enter the verification code below.
         </p>
 
         @if($errors->any())
@@ -30,14 +19,14 @@
 
         <div class="text-center p-3 bg-light border rounded mb-3">
             <div class="d-inline-block p-2 bg-white border rounded">{!! $qrSvg !!}</div>
-            <div class="nis-dl-label mt-2">Or enter this setup key manually</div>
+            <div class="nis-dl-label mt-2">Setup Key</div>
             <div class="nis-mono small fw-semibold user-select-all text-break">{{ $secret }}</div>
         </div>
 
         <form method="POST" action="{{ route('mfa.enable') }}" data-prevent-double-submit>
             @csrf
-            <div class="mb-3">
-                <label for="code" class="form-label">6-Digit Google Authenticator Code <span class="text-danger">*</span></label>
+            <div class="mb-4">
+                <label for="code" class="form-label">Verification Code</label>
                 <input
                     type="text"
                     id="code"
@@ -54,17 +43,15 @@
                     autofocus
                     placeholder="000000"
                 >
-                <div class="form-text">Digits 0–9 only, 6 digits from Google Authenticator.</div>
             </div>
             <button type="submit" class="btn-nis-primary w-100">
-                <i data-lucide="shield-check" style="width:16px;height:16px;"></i>
-                <span>Verify &amp; Activate Google Authenticator</span>
+                <span>Verify &amp; Activate</span>
             </button>
         </form>
 
         <form method="POST" action="{{ route('logout') }}" class="mt-3 text-center">
             @csrf
-            <button type="submit" class="btn btn-link btn-sm text-decoration-none text-muted">Cancel and Sign Out</button>
+            <button type="submit" class="btn btn-link btn-sm text-decoration-none text-muted">Sign Out</button>
         </form>
     @endsection
 @else
