@@ -181,13 +181,6 @@
                 <div class="nis-topbar-page-title">@yield('page_title', 'Dashboard')</div>
             </div>
 
-            @can('passports.view')
-                <form action="{{ route('passports.search') }}" method="GET" class="nis-global-search" role="search">
-                    <i data-lucide="search" class="nis-search-icon"></i>
-                    <input type="search" name="q" value="{{ request('q') }}" placeholder="Search tracking ref, passport no, holder..." aria-label="Global passport search">
-                </form>
-            @endcan
-
             <div class="nis-topbar-right">
                 <a href="{{ route('notifications.index') }}" class="nis-icon-btn" aria-label="Notifications ({{ $unreadCount }} unread)">
                     <i data-lucide="bell" style="width:18px;height:18px;"></i>

@@ -290,40 +290,6 @@ textarea:focus-visible {
     text-overflow: ellipsis;
 }
 
-.nis-global-search {
-    display: none;
-    position: relative;
-    width: 300px;
-    max-width: 100%;
-}
-
-.nis-global-search input {
-    width: 100%;
-    height: 36px;
-    padding: 0 12px 0 34px;
-    font-size: 13px;
-    border: 1px solid var(--nis-border-strong);
-    border-radius: var(--nis-radius-sm);
-    background: var(--nis-bg);
-    color: var(--nis-charcoal);
-}
-
-.nis-global-search input:focus {
-    background: var(--nis-white);
-    border-color: var(--nis-green);
-}
-
-.nis-global-search .nis-search-icon {
-    position: absolute;
-    left: 10px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 15px;
-    height: 15px;
-    color: var(--nis-text-muted);
-    pointer-events: none;
-}
-
 .nis-topbar-right {
     display: flex;
     align-items: center;
@@ -422,10 +388,6 @@ textarea:focus-visible {
 }
 
 @media (min-width: 768px) {
-    .nis-global-search {
-        display: block;
-    }
-
     .nis-officer-meta {
         display: block;
     }
@@ -647,6 +609,7 @@ textarea:focus-visible {
     justify-content: center;
     gap: 6px;
     min-height: 38px;
+    text-decoration: none;
 }
 
 .btn-nis-primary:hover,
@@ -669,6 +632,7 @@ textarea:focus-visible {
     justify-content: center;
     gap: 6px;
     min-height: 38px;
+    text-decoration: none;
 }
 
 .btn-nis-secondary:hover {
@@ -690,6 +654,7 @@ textarea:focus-visible {
     justify-content: center;
     gap: 6px;
     min-height: 38px;
+    text-decoration: none;
 }
 
 .btn-nis-danger:hover {

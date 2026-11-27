@@ -4,20 +4,7 @@
 @section('page_title', $isSearchMode ? 'Passport Search' : 'Passport Records')
 
 @section('content')
-    <x-page-header :title="$isSearchMode ? 'Passport Search' : 'Passport Records'">
-        <x-slot:actions>
-            <a href="{{ route('qr.scanner') }}" class="btn-nis-secondary">
-                <i data-lucide="qr-code" style="width:16px;height:16px;"></i>
-                <span>QR Scanner</span>
-            </a>
-            @can('passports.create')
-                <a href="{{ route('passports.create') }}" class="btn-nis-primary">
-                    <i data-lucide="file-plus-2" style="width:16px;height:16px;"></i>
-                    <span>Register Passport</span>
-                </a>
-            @endcan
-        </x-slot:actions>
-    </x-page-header>
+    <x-page-header :title="$isSearchMode ? 'Passport Search' : 'Passport Records'" />
 
     <x-panel title="Search & Filter">
         <form method="GET" action="{{ $isSearchMode ? route('passports.search') : route('passports.index') }}">

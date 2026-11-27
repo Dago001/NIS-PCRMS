@@ -10,22 +10,7 @@
 @section('content')
     @php $kpis = $data['kpis']; @endphp
 
-    <x-page-header title="Dashboard">
-        <x-slot:actions>
-            @can('passports.create')
-                <a href="{{ route('passports.create') }}" class="btn-nis-primary">
-                    <i data-lucide="file-plus-2" style="width:16px;height:16px;"></i>
-                    <span>Register Passport</span>
-                </a>
-            @endcan
-            @can('passports.view')
-                <a href="{{ route('qr.scanner') }}" class="btn-nis-secondary">
-                    <i data-lucide="qr-code" style="width:16px;height:16px;"></i>
-                    <span>Scan QR</span>
-                </a>
-            @endcan
-        </x-slot:actions>
-    </x-page-header>
+    <x-page-header title="Dashboard" />
 
     <div class="nis-kpi-grid">
         <x-stat-tile label="Total Registered" :value="$kpis['total_registered']" tone="primary" />
