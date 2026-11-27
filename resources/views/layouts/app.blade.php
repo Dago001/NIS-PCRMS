@@ -19,6 +19,7 @@
     @stack('scripts')
 </head>
 <body>
+<x-page-loader />
 <a href="#main-content" class="nis-skip-link">Skip to main content</a>
 
 @php

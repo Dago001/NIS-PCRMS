@@ -151,6 +151,129 @@ const ALLOWED_CONTROL_KEYS = new Set([
 document.addEventListener('DOMContentLoaded', () => {
     renderIcons();
 
+    // ------------------------------------------------------------------
+    // Site-Wide Rotating NIS Logo Page Transition (1.25s total duration)
+    // ------------------------------------------------------------------
+    const pageLoader = document.getElementById('nisPageLoader');
+    if (pageLoader) {
+        const NAV_KEY = 'nis_page_nav_ts';
+        const TARGET_MS = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 400 : 1250;
+        let hideTimer = null;
+        let failsafeTimer = null;
+
+        const clearTimers = () => {
+            if (hideTimer) {
+                window.clearTimeout(hideTimer);
+                hideTimer = null;
+            }
+            if (failsafeTimer) {
+                window.clearTimeout(failsafeTimer);
+                failsafeTimer = null;
+            }
+        };
+
+        const hideLoader = () => {
+            clearTimers();
+            pageLoader.classList.remove('is-active');
+        };
+
+        const showLoader = () => {
+            clearTimers();
+            pageLoader.classList.add('is-active');
+            failsafeTimer = window.setTimeout(hideLoader, 3500);
+        };
+
+        const scheduleHideOnEntry = () => {
+            let navStart = 0;
+            try {
+                navStart = parseInt(sessionStorage.getItem(NAV_KEY) || '0', 10) || 0;
+                sessionStorage.removeItem(NAV_KEY);
+            } catch (_) {
+                navStart = 0;
+            }
+
+            const elapsed = navStart > 0 ? Math.max(0, Date.now() - navStart) : 0;
+            const remaining = Math.min(1600, Math.max(0, TARGET_MS - elapsed));
+
+            hideTimer = window.setTimeout(hideLoader, remaining);
+            failsafeTimer = window.setTimeout(hideLoader, 2400);
+        };
+
+        scheduleHideOnEntry();
+
+        // Handle browser Back/Forward bfcache restoration cleanly
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted) {
+                hideLoader();
+            }
+        });
+
+        // Show rotating logo transition on internal page link navigation
+        document.addEventListener('click', (event) => {
+            if (event.defaultPrevented) return;
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+            const anchor = event.target.closest('a[href]');
+            if (!anchor) return;
+            if (anchor.hasAttribute('download') || anchor.hasAttribute('data-no-loader')) return;
+            if (anchor.hasAttribute('data-bs-toggle')) return;
+            if (anchor.target && anchor.target !== '_self') return;
+
+            const rawHref = anchor.getAttribute('href') || '';
+            if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('javascript:') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) {
+                return;
+            }
+
+            let targetUrl;
+            try {
+                targetUrl = new URL(anchor.href, window.location.href);
+            } catch (_) {
+                return;
+            }
+
+            if (targetUrl.origin !== window.location.origin) return;
+
+            // Skip same-page hash navigation
+            if (targetUrl.pathname === window.location.pathname && targetUrl.search === window.location.search && targetUrl.hash) {
+                return;
+            }
+
+            // Skip file downloads / exports (PDF, Excel, CSV, encrypted document downloads)
+            const lowerPath = targetUrl.pathname.toLowerCase();
+            if (
+                lowerPath.includes('/export') ||
+                lowerPath.includes('/download') ||
+                targetUrl.searchParams.get('pdf') === '1'
+            ) {
+                return;
+            }
+
+            event.preventDefault();
+            showLoader();
+            try {
+                sessionStorage.setItem(NAV_KEY, String(Date.now()));
+            } catch (_) {}
+
+            window.setTimeout(() => {
+                window.location.assign(targetUrl.href);
+            }, 90);
+        });
+
+        // Show rotating logo transition on standard form submissions (login, password change, MFA, CRUD, filters)
+        document.addEventListener('submit', (event) => {
+            if (event.defaultPrevented) return;
+            const form = event.target;
+            if (!(form instanceof HTMLFormElement)) return;
+            if (form.hasAttribute('data-no-loader') || (form.target && form.target !== '_self')) return;
+            if (typeof form.checkValidity === 'function' && !form.noValidate && !form.checkValidity()) return;
+
+            showLoader();
+            try {
+                sessionStorage.setItem(NAV_KEY, String(Date.now()));
+            } catch (_) {}
+        });
+    }
+
     // Register static-asset Service Worker for instant loads across slow/mobile networks
     if ('serviceWorker' in navigator && window.isSecureContext) {
         navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});

@@ -80,6 +80,8 @@ class SecurityAndAccessControlTest extends TestCase
         $response->assertSee('favicon.ico');
         $response->assertSee('manifest.webmanifest');
         $response->assertSee('nis-logo.png');
+        $response->assertSee('nisPageLoader');
+        $response->assertSee('nis-page-loader-logo');
         $response->assertSee('abuja-city-gate');
         $response->assertSee('nigeria-flags');
         $response->assertSee('abuja-skyline');
@@ -213,7 +215,7 @@ class SecurityAndAccessControlTest extends TestCase
         $this->assertNotEmpty($officer->mfa_recovery_codes);
 
         // Now officer has full access to dashboard and in-app change-password (still single form)
-        $this->get(route('dashboard'))->assertOk()->assertSee('nisSidebar');
+        $this->get(route('dashboard'))->assertOk()->assertSee('nisSidebar')->assertSee('nisPageLoader');
         $inAppChangePwd = $this->get(route('password.change'))->assertOk()->assertSee('nisSidebar');
         $this->assertSame(
             1,

@@ -1355,8 +1355,57 @@ textarea:focus-visible {
     margin-top: 8px;
 }
 
+/* Site-Wide Rotating Logo Page Transition */
+.nis-page-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--nis-white);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+
+.nis-page-loader.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: all;
+}
+
+.nis-page-loader-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nis-page-loader-logo {
+    width: 84px;
+    height: 84px;
+    object-fit: contain;
+    display: block;
+    animation: nisLogoRotate 1.25s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    will-change: transform;
+}
+
+@keyframes nisLogoRotate {
+    0%   { transform: rotate(0deg) scale(0.95); }
+    50%  { transform: rotate(180deg) scale(1.03); }
+    100% { transform: rotate(360deg) scale(0.95); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nis-page-loader-logo {
+        animation: none;
+    }
+}
+
 /* Print Rules */
 @media print {
+    .nis-page-loader,
     .nis-sidebar,
     .nis-topbar,
     .nis-mobile-tabbar,

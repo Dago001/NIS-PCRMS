@@ -18,6 +18,7 @@
     @vite(['resources/css/nis-design-system.css', 'resources/js/app.js'])
 </head>
 <body class="nis-auth-body">
+<x-page-loader />
 <div class="nis-auth-shell">
     <div class="nis-auth-media-col">
         <x-auth-showcase />
