@@ -150,12 +150,20 @@ class SecurityAndAccessControlTest extends TestCase
         $this->get(route('dashboard'))->assertRedirect(route('password.change'));
         $this->getJson('/api/v1/passports')->assertForbidden();
 
-        // Change password page renders the animated 5-image showcase and logo
-        $this->get(route('password.change'))
+        // Change password page renders a single onboarding form on the guest showcase (NO dashboard sidebar)
+        $changePasswordResponse = $this->get(route('password.change'));
+        $changePasswordResponse
             ->assertOk()
+            ->assertDontSee('nisSidebar')
+            ->assertSee('nis-auth-showcase')
             ->assertSee('nis-logo.png')
             ->assertSee('abuja-city-gate')
             ->assertSee('heritage-fortress');
+        $this->assertSame(
+            1,
+            substr_count($changePasswordResponse->getContent(), 'action="'.route('password.change.update').'"'),
+            'Onboarding change-password page must render exactly one Change Password form.'
+        );
 
         // Weak passwords (missing symbol, number, letter, or < 6 chars) must be rejected
         $this->post(route('password.change.update'), [
@@ -176,8 +184,18 @@ class SecurityAndAccessControlTest extends TestCase
         // Still blocked from dashboard until Google Authenticator is linked
         $this->get(route('dashboard'))->assertRedirect(route('mfa.setup'));
 
-        // Step 2: Load Google Authenticator setup & verify 6-digit numeric TOTP
-        $this->get(route('mfa.setup'))->assertOk()->assertSee('Link Google Authenticator');
+        // Step 2: Load Google Authenticator setup on clean guest onboarding layout (still NO dashboard sidebar)
+        $mfaSetupResponse = $this->get(route('mfa.setup'));
+        $mfaSetupResponse
+            ->assertOk()
+            ->assertDontSee('nisSidebar')
+            ->assertSee('nis-auth-showcase')
+            ->assertSee('Link Google Authenticator');
+        $this->assertSame(
+            1,
+            substr_count($mfaSetupResponse->getContent(), 'action="'.route('mfa.enable').'"'),
+            'Onboarding MFA setup page must render exactly one MFA enable form.'
+        );
         $secret = session('mfa_pending_secret');
         $this->assertNotEmpty($secret);
 
@@ -194,8 +212,14 @@ class SecurityAndAccessControlTest extends TestCase
         $this->assertTrue($officer->mfa_enabled);
         $this->assertNotEmpty($officer->mfa_recovery_codes);
 
-        // Now officer has full access to dashboard!
-        $this->get(route('dashboard'))->assertOk();
+        // Now officer has full access to dashboard and in-app change-password (still single form)
+        $this->get(route('dashboard'))->assertOk()->assertSee('nisSidebar');
+        $inAppChangePwd = $this->get(route('password.change'))->assertOk()->assertSee('nisSidebar');
+        $this->assertSame(
+            1,
+            substr_count($inAppChangePwd->getContent(), 'action="'.route('password.change.update').'"'),
+            'In-app change-password page must render exactly one Change Password form.'
+        );
     }
 
     public function test_returning_user_logs_in_with_nis_number_password_then_google_authenticator_only(): void

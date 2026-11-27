@@ -38,8 +38,9 @@ class MfaController extends Controller
         $qrSvg = (string) QrCode::format('svg')->size(200)->margin(1)->generate($uri);
 
         $isOnboarding = ! $user->mfa_enabled && $user->requiresMfa();
+        $view = $isOnboarding ? 'auth.mfa-setup-onboarding' : 'auth.mfa-setup';
 
-        return view('auth.mfa-setup', [
+        return view($view, [
             'user' => $user,
             'secret' => $secret,
             'qrSvg' => $qrSvg,

@@ -22,9 +22,15 @@ class PasswordController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
+        $isForcedOnboarding = (bool) $user->must_change_password
+            || ($user->requiresMfa() && (! $user->mfa_enabled || ! $request->session()->get('mfa_verified', false)));
 
-        return view('auth.change-password', [
-            'isForcedOnboarding' => (bool) $user->must_change_password,
+        $view = $isForcedOnboarding
+            ? 'auth.change-password-onboarding'
+            : 'auth.change-password';
+
+        return view($view, [
+            'isForcedOnboarding' => $isForcedOnboarding,
             'needsMfaSetup' => ! $user->mfa_enabled && $user->requiresMfa(),
             'passwordMinLength' => NisValidation::passwordMinLength(),
         ]);
