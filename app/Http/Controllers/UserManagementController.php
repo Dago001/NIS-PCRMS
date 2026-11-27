@@ -9,12 +9,18 @@ use App\Support\NisValidation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Spatie\Permission\Models\Role;
 
 class UserManagementController extends Controller
 {
     public function __construct(private readonly AuditService $audit) {}
+
+    private function flatRanks(): array
+    {
+        return collect(config('nis.ranks', []))->flatten()->values()->all();
+    }
 
     public function index(Request $request): View
     {
@@ -39,6 +45,7 @@ class UserManagementController extends Controller
             'users' => $users,
             'roles' => Role::orderBy('name')->get(),
             'formations' => Formation::where('is_active', true)->orderBy('name')->get(),
+            'ranks' => config('nis.ranks', []),
             'passwordMinLength' => NisValidation::passwordMinLength(),
         ]);
     }
@@ -50,7 +57,7 @@ class UserManagementController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'service_number' => NisValidation::nisNumberRules(required: true, unique: true),
-            'rank' => ['required', 'string', 'max:80'],
+            'rank' => ['required', 'string', 'max:80', Rule::in($this->flatRanks())],
             'department' => ['required', 'string', 'max:120'],
             'unit' => ['required', 'string', 'max:120'],
             'formation_id' => ['nullable', 'integer', 'exists:formations,id'],
@@ -104,8 +111,10 @@ class UserManagementController extends Controller
     {
         abort_unless($request->user()->can('users.manage'), 403);
 
+        $allowedRanks = array_values(array_unique(array_merge($this->flatRanks(), [$user->rank])));
+
         $validated = $request->validate([
-            'rank' => ['required', 'string', 'max:80'],
+            'rank' => ['required', 'string', 'max:80', Rule::in($allowedRanks)],
             'department' => ['required', 'string', 'max:120'],
             'unit' => ['required', 'string', 'max:120'],
             'formation_id' => ['nullable', 'integer', 'exists:formations,id'],

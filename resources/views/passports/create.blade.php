@@ -275,7 +275,16 @@
                 </div>
                 <div class="col-6 col-md-3">
                     <label for="handing_over_officer_rank" class="form-label">Handing-Over Officer Rank</label>
-                    <input type="text" id="handing_over_officer_rank" name="handing_over_officer_rank" value="{{ old('handing_over_officer_rank') }}" class="form-control">
+                    <select id="handing_over_officer_rank" name="handing_over_officer_rank" class="form-select">
+                        <option value="">Select Rank</option>
+                        @foreach(config('nis.ranks', []) as $cadre => $cadreRanks)
+                            <optgroup label="{{ $cadre }}">
+                                @foreach($cadreRanks as $rankName)
+                                    <option value="{{ $rankName }}" @selected(old('handing_over_officer_rank') === $rankName)>{{ $rankName }}</option>
+                                @endforeach
+                            </optgroup>
+                        @endforeach
+                    </select>
                 </div>
                 <div class="col-6 col-md-3">
                     <label for="handing_over_officer_service_no" class="form-label">Handing-Over NIS No. (5 Digits)</label>
