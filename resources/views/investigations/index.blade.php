@@ -4,10 +4,7 @@
 @section('page_title', 'Investigation Management')
 
 @section('content')
-    <x-page-header
-        title="Document Fraud Investigations & Holds"
-        subtitle="Manage forensic investigations, linked passport exhibits, and active legal or investigative holds."
-    />
+    <x-page-header title="Investigations" />
 
     @can('investigations.create')
         <x-panel title="Open New Investigation Case" icon="folder-plus">
@@ -15,7 +12,7 @@
                 @csrf
                 <div class="col-12 col-md-5">
                     <label class="form-label">Case Title <span class="text-danger">*</span></label>
-                    <input type="text" name="title" class="form-control" required placeholder="e.g. Forged Biodata Page Investigation — Case 2026">
+                    <input type="text" name="title" class="form-control" required placeholder="e.g. Forged Biodata Page Investigation - Case 2026">
                 </div>
                 <div class="col-12 col-md-4">
                     <label class="form-label">Nature of Investigation <span class="text-danger">*</span></label>
@@ -38,7 +35,7 @@
                     <select name="passport_ids[]" class="form-select">
                         <option value="">None (Link Later)</option>
                         @foreach($passports as $p)
-                            <option value="{{ $p->id }}">{{ $p->tracking_number }} — {{ $p->holder?->full_name }}</option>
+                            <option value="{{ $p->id }}">{{ $p->tracking_number }} - {{ $p->holder?->full_name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -65,7 +62,7 @@
         </x-panel>
     @endcan
 
-    <x-panel :title="'Investigation Cases ('.$cases->total().') • Active Holds: '.$activeHoldsCount" icon="shield-alert" :noPadding="true">
+    <x-panel :title="'Investigation Cases ('.$cases->total().') - Active Holds: '.$activeHoldsCount" icon="shield-alert" :noPadding="true">
         <div class="nis-table-wrap">
             <table class="nis-table">
                 <thead>
@@ -84,7 +81,7 @@
                         <td class="nis-mono fw-bold"><a href="{{ route('investigations.show', $c) }}" class="text-decoration-none" style="color:var(--nis-green-dark);">{{ $c->case_reference }}</a></td>
                         <td>
                             <div class="fw-semibold">{{ $c->title }}</div>
-                            <div class="small text-muted">{{ $c->nature_of_investigation }} • Opened {{ $c->investigation_date?->format('d M Y') }}</div>
+                            <div class="small text-muted">{{ $c->nature_of_investigation }} - Opened {{ $c->investigation_date?->format('d M Y') }}</div>
                         </td>
                         <td class="small">{{ $c->leadInvestigator?->display_identity }}</td>
                         <td>

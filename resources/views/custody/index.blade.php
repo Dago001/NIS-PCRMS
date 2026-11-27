@@ -1,17 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Custody and Movement')
-@section('page_title', 'Custody and Movement Management')
+@section('title', 'Custody & Movement')
+@section('page_title', 'Custody & Movement')
 
 @section('content')
-    <x-page-header
-        title="Custody & Movement Control"
-        subtitle="Controlled physical handovers, temporary issuances, external transfers, and mandatory recipient acknowledgements."
-    />
+    <x-page-header title="Custody & Movement" />
 
-    {{-- Pending Handover Acknowledgements --}}
     @if($pendingAcknowledgements->isNotEmpty())
-        <x-panel title="Pending Custody Acknowledgements ({{ $pendingAcknowledgements->count() }})" icon="clock" :noPadding="true">
+        <x-panel title="Pending Acknowledgements ({{ $pendingAcknowledgements->count() }})" :noPadding="true">
             <div class="nis-table-wrap">
                 <table class="nis-table">
                     <thead>
@@ -19,9 +15,9 @@
                         <th>Request Ref</th>
                         <th>Passport</th>
                         <th>Transfer Type</th>
-                        <th>Sender → Receiving Officer</th>
+                        <th>From / To Officer</th>
                         <th>Reason</th>
-                        <th class="text-end">Handover Action</th>
+                        <th class="text-end">Action</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -91,7 +87,7 @@
                                             <button type="submit" name="decision" value="rejected" class="btn-nis-danger btn-nis-sm">Reject</button>
                                         </form>
                                     @else
-                                        <x-status-badge variant="neutral">Separation of Duties — Other Approver Required</x-status-badge>
+                                        <x-status-badge variant="neutral">Separation of Duties - Other Approver Required</x-status-badge>
                                     @endif
                                 @endcan
                             </td>
@@ -113,7 +109,7 @@
                     <select name="passport_id" class="form-select" required>
                         <option value="">Choose Passport...</option>
                         @foreach($eligiblePassports as $p)
-                            <option value="{{ $p->id }}">{{ $p->tracking_number }} — {{ $p->holder?->full_name }} ({{ $p->operational_status->label() }})</option>
+                            <option value="{{ $p->id }}">{{ $p->tracking_number }} - {{ $p->holder?->full_name }} ({{ $p->operational_status->label() }})</option>
                         @endforeach
                     </select>
                 </div>
@@ -173,7 +169,7 @@
                     <th>Txn Ref & Timestamp</th>
                     <th>Passport</th>
                     <th>Movement Type</th>
-                    <th>Initiator → Recipient</th>
+                    <th>From / To</th>
                     <th>Storage Movement</th>
                     <th>Reason</th>
                     <th>Status</th>
@@ -190,10 +186,10 @@
                         <td class="small fw-semibold">{{ $txn->transaction_type->label() }}</td>
                         <td class="small">
                             <div>By: {{ $txn->initiatingOfficer?->service_number }}</div>
-                            <div>To: {{ $txn->receivingOfficer?->service_number ?? $txn->external_recipient ?? '—' }}</div>
+                            <div>To: {{ $txn->receivingOfficer?->service_number ?? $txn->external_recipient ?? '-' }}</div>
                         </td>
                         <td class="small nis-mono">
-                            {{ $txn->previousLocation?->location_code ?? '—' }} → {{ $txn->newLocation?->location_code ?? 'Custody/Out' }}
+                            {{ $txn->previousLocation?->location_code ?? '-' }} / {{ $txn->newLocation?->location_code ?? 'Custody/Out' }}
                         </td>
                         <td class="small">{{ $txn->reason }}</td>
                         <td><x-status-badge :variant="$txn->status === 'completed' ? 'success' : 'warning'">{{ strtoupper(str_replace('_', ' ', $txn->status)) }}</x-status-badge></td>

@@ -4,25 +4,20 @@
 @section('page_title', 'Register Passport')
 
 @section('content')
-    <x-page-header
-        title="Register Recovered / Seized Passport"
-        subtitle="Complete sections A through E to generate a unique DFU tracking number, opaque QR token, and official registration acknowledgement."
-    >
+    <x-page-header title="Register Passport">
         <x-slot:actions>
-            <a href="{{ route('passports.index') }}" class="btn-nis-secondary">Back to Registry</a>
+            <a href="{{ route('passports.index') }}" class="btn-nis-secondary">Back to Records</a>
         </x-slot:actions>
     </x-page-header>
 
     <form method="POST" action="{{ route('passports.store') }}" enctype="multipart/form-data" data-prevent-double-submit>
         @csrf
 
-        {{-- SECTION A: Passport Identification --}}
-        <x-panel title="Section A — Passport Identification & Holder Details" icon="id-card">
+        <x-panel title="Section A - Passport & Holder Details">
             <div class="row g-3">
                 <div class="col-12 col-md-4">
                     <label for="passport_number" class="form-label">Passport Number <span class="text-danger">*</span></label>
                     <input type="text" id="passport_number" name="passport_number" value="{{ old('passport_number') }}" class="form-control nis-mono" required placeholder="e.g. A09123456">
-                    <div class="form-text">Encrypted at rest; evaluated with issuing country & type for duplicate detection.</div>
                 </div>
                 <div class="col-12 col-md-4">
                     <label for="passport_type_id" class="form-label">Passport Type <span class="text-danger">*</span></label>
@@ -112,7 +107,7 @@
         </x-panel>
 
         {{-- SECTION B: Recovery and Seizure Details --}}
-        <x-panel title="Section B — Recovery & Seizure Details" icon="map-pin">
+        <x-panel title="Section B - Recovery & Seizure Details" icon="map-pin">
             <div class="row g-3">
                 <div class="col-12 col-md-4">
                     <label for="recovery_category_id" class="form-label">Recovery Classification <span class="text-danger">*</span></label>
@@ -188,7 +183,7 @@
         </x-panel>
 
         {{-- SECTION C: Foreign Agency & Diplomatic Mission Information --}}
-        <x-panel title="Section C — Foreign Agency & Diplomatic Mission Information" icon="globe-2">
+        <x-panel title="Section C - Foreign Agency & Diplomatic Mission Information" icon="globe-2">
             <div class="row g-3">
                 <div class="col-12 col-md-6">
                     <label for="foreign_agency_id" class="form-label">Foreign Agency</label>
@@ -233,7 +228,7 @@
         </x-panel>
 
         {{-- SECTION D: NIS Receipt and Handover --}}
-        <x-panel title="Section D — NIS Receipt & Physical Handover" icon="file-check-2">
+        <x-panel title="Section D - NIS Receipt & Physical Handover" icon="file-check-2">
             <div class="row g-3">
                 <div class="col-12 col-md-4">
                     <label class="form-label">Receiving Officer (Auto-Captured)</label>
@@ -299,7 +294,7 @@
         </x-panel>
 
         {{-- SECTION E: Supporting Documents --}}
-        <x-panel title="Section E — Encrypted Supporting Documents (PDF, JPG, PNG — Max 10 MB)" icon="paperclip">
+        <x-panel title="Section E - Encrypted Supporting Documents (PDF, JPG, PNG - Max 10 MB)" icon="paperclip">
             <div class="row g-3 mb-3">
                 <div class="col-12 col-md-4">
                     <label for="biodata_scan" class="form-label">Scanned Passport Biodata Page</label>

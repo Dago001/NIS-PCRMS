@@ -21,13 +21,13 @@
                 <img src="data:image/svg+xml;base64,{{ $qrSvgBase64 }}" width="86" height="86" alt="QR">
             </td>
             <td style="padding-left:8px;">
-                <div class="org">NIGERIA IMMIGRATION SERVICE — DFU</div>
+                <div class="org">NIGERIA IMMIGRATION SERVICE - DFU</div>
                 <div class="ref">{{ $passport->tracking_number }}</div>
                 <div class="meta">
                     Document: {{ $passport->passportType->code }} / {{ $passport->issuingCountry->iso3 }}<br>
                     Vault Slot: {{ $passport->currentStorageLocation?->location_code ?? 'PENDING' }}<br>
                     Logged: {{ $passport->created_at?->format('Y-m-d') }}<br>
-                    <em>Opaque Token • Authorised Access Only</em>
+                    <em>NIS Document Fraud Unit - Authorised Access Only</em>
                 </div>
             </td>
         </tr>

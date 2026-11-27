@@ -54,6 +54,6 @@ class SystemAlertNotification extends Notification
             $mail->action('Open in NIS-PCRMS', $this->actionUrl);
         }
 
-        return $mail->line('Nigeria Immigration Service — Document Fraud Unit');
+        return $mail->line('Nigeria Immigration Service - Document Fraud Unit');
     }
 }

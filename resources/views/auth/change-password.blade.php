@@ -5,11 +5,11 @@
 
 @section('content')
     @php($minLen = $passwordMinLength ?? \App\Support\NisValidation::passwordMinLength())
-    <x-page-header title="Change Password" subtitle="Update your account password." />
+    <x-page-header title="Change Password" />
 
-    <div class="row g-3 align-items-stretch">
+    <div class="row g-3">
         <div class="col-12 col-lg-6">
-            <x-panel title="Update Password" icon="key-round" class="h-100 mb-0">
+            <x-panel title="Update Password">
                 <form method="POST" action="{{ route('password.change.update') }}" data-prevent-double-submit data-password-policy data-min-length="{{ $minLen }}">
                     @csrf
                     <div class="mb-3">
@@ -51,12 +51,6 @@
                     </button>
                 </form>
             </x-panel>
-        </div>
-
-        <div class="col-12 col-lg-6">
-            <div class="nis-panel h-100 mb-0 overflow-hidden">
-                <x-auth-showcase :compact="true" />
-            </div>
         </div>
     </div>
 @endsection

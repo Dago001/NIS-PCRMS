@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
-@section('title', $case->case_reference.' — Investigation Case')
+@section('title', $case->case_reference.' - Investigation Case')
 @section('page_title', 'Investigation Case: '.$case->case_reference)
 
 @section('content')
-    <x-page-header :title="$case->case_reference.' — '.$case->title" :subtitle="$case->nature_of_investigation.' • Lead: '.$case->leadInvestigator?->display_identity">
+    <x-page-header :title="$case->case_reference.' - '.$case->title" :subtitle="$case->nature_of_investigation.' - Lead: '.$case->leadInvestigator?->display_identity">
         <x-slot:actions>
             <a href="{{ route('investigations.index') }}" class="btn-nis-secondary">All Cases</a>
         </x-slot:actions>
@@ -12,8 +12,7 @@
 
     <div class="row g-3">
         <div class="col-12 col-lg-8">
-            {{-- Linked Passports & Legal/Investigative Hold Controls --}}
-            <x-panel title="Linked Passports & Active Hold Governance" icon="shield-alert" :noPadding="true">
+            <x-panel title="Linked Passports & Holds" :noPadding="true">
                 <div class="nis-table-wrap">
                     <table class="nis-table">
                         <thead><tr><th>Passport</th><th>Role</th><th>Hold Status & Justification</th><th class="text-end">Hold Action</th></tr></thead>
@@ -77,7 +76,7 @@
                                 <select name="passport_id" class="form-select form-select-sm" required>
                                     <option value="">Choose Passport...</option>
                                     @foreach($availablePassports as $p)
-                                        <option value="{{ $p->id }}">{{ $p->tracking_number }} — {{ $p->holder?->full_name }}</option>
+                                        <option value="{{ $p->id }}">{{ $p->tracking_number }} - {{ $p->holder?->full_name }}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -127,7 +126,7 @@
                     <div class="p-2 mb-2 border rounded bg-white">
                         <div class="d-flex justify-content-between small mb-1">
                             <span class="fw-semibold">{{ $note->author?->display_identity }}</span>
-                            <span class="text-muted">{{ strtoupper($note->note_type) }} • {{ $note->created_at?->format('d M Y H:i') }}</span>
+                            <span class="text-muted">{{ strtoupper($note->note_type) }} - {{ $note->created_at?->format('d M Y H:i') }}</span>
                         </div>
                         <div class="small">{{ $note->content }}</div>
                     </div>

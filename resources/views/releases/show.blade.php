@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', $release->request_ref.' — Controlled Release')
+@section('title', $release->request_ref.' - Controlled Release')
 @section('page_title', 'Release Workflow: '.$release->request_ref)
 
 @section('content')
     <x-page-header
-        :title="$release->request_ref.' — '.$release->passport->tracking_number"
-        :subtitle="'Claimant: '.$release->claimant_full_name.' • Status: '.strtoupper(str_replace('_', ' ', $release->status))"
+        :title="$release->request_ref.' - '.$release->passport->tracking_number"
+        :subtitle="'Claimant: '.$release->claimant_full_name.' - Status: '.strtoupper(str_replace('_', ' ', $release->status))"
     >
         <x-slot:actions>
             <a href="{{ route('releases.index') }}" class="btn-nis-secondary">All Releases</a>
@@ -28,7 +28,7 @@
     </div>
 
     @if($release->passport->hasAnyActiveHold())
-        <x-alert type="danger" title="RELEASE LOCKED — ACTIVE HOLD DETECTED">
+        <x-alert type="danger" title="RELEASE LOCKED - ACTIVE HOLD DETECTED">
             This passport currently carries an active legal or investigative hold and cannot proceed through approval or release handover.
         </x-alert>
     @endif
@@ -78,24 +78,23 @@
                 </x-panel>
             @endif
 
-            {{-- Step 6: Supervisor Approval --}}
             @if($release->status === 'pending_approval')
-                <x-panel title="Authorised Supervisor Approval (Separation of Duties Enforced)" icon="shield-check">
+                <x-panel title="Supervisor Approval">
                     @if(auth()->user()->can('releases.approve') && ($release->requested_by !== auth()->id() || !config('nis.security.enforce_separation_of_duties')))
                         <form method="POST" action="{{ route('releases.approve', $release) }}" data-prevent-double-submit>
                             @csrf
                             <div class="mb-3">
                                 <label class="form-label">Approving Officer Remarks <span class="text-danger">*</span></label>
-                                <textarea name="remarks" rows="2" class="form-control" required placeholder="State approval authority remarks or rejection reasons..."></textarea>
+                                <textarea name="remarks" rows="2" class="form-control" required placeholder="State approval remarks or rejection reasons..."></textarea>
                             </div>
                             <div class="d-flex gap-2">
-                                <button type="submit" name="decision" value="approved" class="btn-nis-primary">Approve Controlled Release</button>
-                                <button type="submit" name="decision" value="rejected" class="btn-nis-danger">Reject Release Request</button>
+                                <button type="submit" name="decision" value="approved" class="btn-nis-primary">Approve Release</button>
+                                <button type="submit" name="decision" value="rejected" class="btn-nis-danger">Reject Request</button>
                             </div>
                         </form>
                     @else
                         <x-alert type="warning">
-                            Supervisor approval must be performed by an authorised approving officer other than the initiating officer (Separation of Duties policy).
+                            Supervisor approval must be completed by an approving officer other than the initiating officer.
                         </x-alert>
                     @endif
                 </x-panel>

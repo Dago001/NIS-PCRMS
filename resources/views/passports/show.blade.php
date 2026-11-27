@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', $passport->tracking_number.' — Passport Dossier')
+@section('title', $passport->tracking_number.' - Passport Dossier')
 @section('page_title', 'Passport Dossier: '.$passport->tracking_number)
 
 @section('content')
     <x-page-header
-        :title="$passport->tracking_number.' — '.$passport->holder->full_name"
-        :subtitle="$passport->passportType->name.' • Issued by '.$passport->issuingCountry->name.' • Received '.$passport->date_received?->format('d M Y')"
+        :title="$passport->tracking_number.' - '.$passport->holder->full_name"
+        :subtitle="$passport->passportType->name.' - '.$passport->issuingCountry->name.' - Received '.$passport->date_received?->format('d M Y')"
     >
         <x-slot:actions>
             <a href="{{ route('passports.acknowledgement', $passport) }}" class="btn-nis-secondary">
@@ -30,23 +30,21 @@
         </x-slot:actions>
     </x-page-header>
 
-    {{-- Active Hold or Unassigned Storage Alerts --}}
     @if($passport->has_legal_hold || $passport->has_investigative_hold)
-        <x-alert type="danger" title="ACTIVE LEGAL / INVESTIGATIVE HOLD ENFORCED">
-            This passport is locked under an active {{ $passport->has_legal_hold ? 'Legal Hold' : 'Investigative Hold' }}. Normal release and external transfer workflows are prohibited until lifted by an authorised supervisor.
+        <x-alert type="danger" title="Active Legal / Investigative Hold">
+            This passport is under an active {{ $passport->has_legal_hold ? 'Legal Hold' : 'Investigative Hold' }}. Release and external transfer are blocked until the hold is lifted.
         </x-alert>
     @endif
 
     @if(!$passport->is_draft && !$passport->currentStorageLocation && !in_array($passport->operational_status->value, ['released', 'transferred', 'temporarily_issued']))
-        <x-alert type="warning" title="Physical Storage Assignment Pending">
-            This passport does not currently occupy an assigned vault room/cabinet/shelf/box/envelope. Assign a physical storage location using the Storage panel below.
+        <x-alert type="warning" title="Storage Assignment Pending">
+            No vault location is assigned yet. Assign a location in the Storage tab below.
         </x-alert>
     @endif
 
     <div class="row g-3 mb-3">
-        {{-- Summary & QR Column --}}
         <div class="col-12 col-lg-8">
-            <x-panel title="Passport & Holder Summary" icon="id-card">
+            <x-panel title="Passport & Holder Summary">
                 <x-slot:headerActions>
                     <x-status-badge :variant="$passport->operational_status->badgeVariant()">
                         {{ $passport->operational_status->label() }}
@@ -82,8 +80,8 @@
                     <div class="nis-dl-item">
                         <div class="nis-dl-label">Nationality / Sex / DOB</div>
                         <div class="nis-dl-value">
-                            {{ $passport->holder->nationality?->nationality ?? $passport->holder->nationality?->name }} •
-                            {{ $passport->holder->sex }} •
+                            {{ $passport->holder->nationality?->nationality ?? $passport->holder->nationality?->name }} -
+                            {{ $passport->holder->sex }} -
                             {{ $passport->holder->date_of_birth?->format('d M Y') ?? 'N/A' }}
                         </div>
                     </div>
@@ -92,9 +90,9 @@
                         <div class="nis-dl-value">{{ $passport->issuingCountry->name }} (Exp: {{ $passport->expiry_date?->format('d M Y') ?? 'N/A' }})</div>
                     </div>
                     <div class="nis-dl-item">
-                        <div class="nis-dl-label">Current Physical Storage</div>
+                        <div class="nis-dl-label">Current Storage Location</div>
                         <div class="nis-dl-value nis-mono">
-                            {{ $passport->currentStorageLocation?->location_code ?? 'Not Currently in Vault' }}
+                            {{ $passport->currentStorageLocation?->location_code ?? 'Not in Vault' }}
                         </div>
                     </div>
                     <div class="nis-dl-item">
@@ -111,19 +109,15 @@
             </x-panel>
         </div>
 
-        {{-- Opaque QR Tracking Box --}}
         <div class="col-12 col-lg-4">
-            <x-panel title="Opaque QR Asset Tag" icon="qr-code">
+            <x-panel title="QR Tracking Tag">
                 <div class="d-flex flex-column align-items-center text-center">
                     <div class="p-2 bg-white border rounded mb-2">{!! $qrSvg !!}</div>
-                    <div class="nis-mono fw-bold small">{{ $passport->tracking_number }}</div>
-                    <p class="small text-muted mt-1 mb-3">
-                        QR encodes an opaque token only — zero holder PII embedded. Scanning requires officer authentication.
-                    </p>
+                    <div class="nis-mono fw-bold small mb-3">{{ $passport->tracking_number }}</div>
                     @can('passports.print_qr')
                         <div class="d-flex gap-2">
                             <a href="{{ route('passports.qr-label', $passport) }}" class="btn-nis-secondary btn-nis-sm">Print View</a>
-                            <a href="{{ route('passports.qr-label', ['passport' => $passport, 'pdf' => 1]) }}" class="btn-nis-primary btn-nis-sm">Download Label PDF</a>
+                            <a href="{{ route('passports.qr-label', ['passport' => $passport, 'pdf' => 1]) }}" class="btn-nis-primary btn-nis-sm">Download PDF</a>
                         </div>
                     @endcan
                 </div>
@@ -151,12 +145,12 @@
                             <div class="nis-dl-grid">
                                 <div class="nis-dl-item"><div class="nis-dl-label">Recovery Classification</div><div class="nis-dl-value fw-semibold">{{ $rec->category?->name }}</div></div>
                                 <div class="nis-dl-item"><div class="nis-dl-label">Recovery Country</div><div class="nis-dl-value">{{ $rec->recoveryCountry?->name }}</div></div>
-                                <div class="nis-dl-item"><div class="nis-dl-label">City / Specific Location</div><div class="nis-dl-value">{{ implode(' — ', array_filter([$rec->city, $rec->specific_location])) ?: '—' }}</div></div>
-                                <div class="nis-dl-item"><div class="nis-dl-label">Date of Recovery</div><div class="nis-dl-value">{{ $rec->date_of_recovery?->format('d M Y') ?? '—' }}</div></div>
-                                <div class="nis-dl-item"><div class="nis-dl-label">Case / Police Reference</div><div class="nis-dl-value nis-mono">{{ $rec->case_reference ?? '—' }} / {{ $rec->police_report_number ?? '—' }}</div></div>
-                                <div class="nis-dl-item"><div class="nis-dl-label">Foreign Agency</div><div class="nis-dl-value">{{ $rec->foreignAgency?->name ?? '—' }}</div></div>
-                                <div class="nis-dl-item"><div class="nis-dl-label">Diplomatic Mission</div><div class="nis-dl-value">{{ $rec->diplomaticMission?->name ?? '—' }}</div></div>
-                                <div class="nis-dl-item"><div class="nis-dl-label">Correspondence & Method</div><div class="nis-dl-value">{{ $rec->correspondence_reference ?? '—' }} ({{ $rec->transmission_method ?? 'N/A' }})</div></div>
+                                <div class="nis-dl-item"><div class="nis-dl-label">City / Specific Location</div><div class="nis-dl-value">{{ implode(' - ', array_filter([$rec->city, $rec->specific_location])) ?: '-' }}</div></div>
+                                <div class="nis-dl-item"><div class="nis-dl-label">Date of Recovery</div><div class="nis-dl-value">{{ $rec->date_of_recovery?->format('d M Y') ?? '-' }}</div></div>
+                                <div class="nis-dl-item"><div class="nis-dl-label">Case / Police Reference</div><div class="nis-dl-value nis-mono">{{ $rec->case_reference ?? '-' }} / {{ $rec->police_report_number ?? '-' }}</div></div>
+                                <div class="nis-dl-item"><div class="nis-dl-label">Foreign Agency</div><div class="nis-dl-value">{{ $rec->foreignAgency?->name ?? '-' }}</div></div>
+                                <div class="nis-dl-item"><div class="nis-dl-label">Diplomatic Mission</div><div class="nis-dl-value">{{ $rec->diplomaticMission?->name ?? '-' }}</div></div>
+                                <div class="nis-dl-item"><div class="nis-dl-label">Correspondence & Method</div><div class="nis-dl-value">{{ $rec->correspondence_reference ?? '-' }} ({{ $rec->transmission_method ?? 'N/A' }})</div></div>
                             </div>
                             @if($rec->circumstances || $rec->narrative)
                                 <div class="mt-3 pt-3 border-top small">
@@ -171,12 +165,12 @@
                 <div class="col-12 col-lg-6">
                     <x-panel title="NIS Receipt & Handover Details" icon="file-check-2">
                         <div class="nis-dl-grid">
-                            <div class="nis-dl-item"><div class="nis-dl-label">Date Received</div><div class="nis-dl-value">{{ $passport->date_received?->format('d M Y') ?? '—' }}</div></div>
+                            <div class="nis-dl-item"><div class="nis-dl-label">Date Received</div><div class="nis-dl-value">{{ $passport->date_received?->format('d M Y') ?? '-' }}</div></div>
                             <div class="nis-dl-item"><div class="nis-dl-label">Receiving Officer</div><div class="nis-dl-value">{{ $passport->receivingOfficer?->display_identity }}</div></div>
-                            <div class="nis-dl-item"><div class="nis-dl-label">Receiving Formation</div><div class="nis-dl-value">{{ $passport->receivingFormation?->name ?? '—' }}</div></div>
-                            <div class="nis-dl-item"><div class="nis-dl-label">Source of Receipt</div><div class="nis-dl-value">{{ $passport->source_of_receipt ?? '—' }}</div></div>
-                            <div class="nis-dl-item"><div class="nis-dl-label">Handing-Over Officer</div><div class="nis-dl-value">{{ trim("{$passport->handing_over_officer_rank} {$passport->handing_over_officer_name} {$passport->handing_over_officer_service_no}") ?: '—' }}</div></div>
-                            <div class="nis-dl-item"><div class="nis-dl-label">Handover Reference</div><div class="nis-dl-value nis-mono">{{ $passport->handover_reference ?? '—' }}</div></div>
+                            <div class="nis-dl-item"><div class="nis-dl-label">Receiving Formation</div><div class="nis-dl-value">{{ $passport->receivingFormation?->name ?? '-' }}</div></div>
+                            <div class="nis-dl-item"><div class="nis-dl-label">Source of Receipt</div><div class="nis-dl-value">{{ $passport->source_of_receipt ?? '-' }}</div></div>
+                            <div class="nis-dl-item"><div class="nis-dl-label">Handing-Over Officer</div><div class="nis-dl-value">{{ trim("{$passport->handing_over_officer_rank} {$passport->handing_over_officer_name} {$passport->handing_over_officer_service_no}") ?: '-' }}</div></div>
+                            <div class="nis-dl-item"><div class="nis-dl-label">Handover Reference</div><div class="nis-dl-value nis-mono">{{ $passport->handover_reference ?? '-' }}</div></div>
                             <div class="nis-dl-item"><div class="nis-dl-label">Registered Timestamp</div><div class="nis-dl-value">{{ $passport->registered_at?->format('d M Y H:i') ?? 'Draft' }}</div></div>
                             <div class="nis-dl-item"><div class="nis-dl-label">Registered By</div><div class="nis-dl-value">{{ $passport->registrar?->display_identity }}</div></div>
                         </div>
@@ -193,7 +187,7 @@
                         <form method="POST" action="{{ route('storage.assign', $passport) }}" class="row g-3" data-prevent-double-submit>
                             @csrf
                             <div class="col-12 col-md-5">
-                                <label for="storage_envelope_id" class="form-label">Available Vault Location (Room → Cabinet → Shelf → Box → Envelope) <span class="text-danger">*</span></label>
+                                <label for="storage_envelope_id" class="form-label">Available Vault Location (Room / Cabinet / Shelf / Box / Envelope) <span class="text-danger">*</span></label>
                                 <select id="storage_envelope_id" name="storage_envelope_id" class="form-select" required>
                                     <option value="">Select Vacant Security Envelope/Pouch</option>
                                     @foreach($availableRooms as $room)
@@ -201,7 +195,7 @@
                                             @foreach($cab->shelves as $shf)
                                                 @foreach($shf->boxes as $box)
                                                     @foreach($box->envelopes as $env)
-                                                        <option value="{{ $env->id }}">{{ $room->code }} → {{ $cab->code }} → {{ $shf->code }} → {{ $box->code }} → {{ $env->code }}</option>
+                                                        <option value="{{ $env->id }}">{{ $room->code }} / {{ $cab->code }} / {{ $shf->code }} / {{ $box->code }} / {{ $env->code }}</option>
                                                     @endforeach
                                                 @endforeach
                                             @endforeach
@@ -243,7 +237,7 @@
                                         {{ $loc->vacatedBy?->display_identity }} ({{ $loc->vacated_at->format('d M Y H:i') }})<br>
                                         <span class="text-muted">{{ $loc->vacated_reason }}</span>
                                     @else
-                                        <span class="text-muted">—</span>
+                                        <span class="text-muted">-</span>
                                     @endif
                                 </td>
                             </tr>
@@ -321,7 +315,7 @@
                         <tr>
                             <th>Txn Ref & Date</th>
                             <th>Action Type</th>
-                            <th>From → To Custodian</th>
+                            <th>From / To Custodian</th>
                             <th>Location Change</th>
                             <th>Reason & Acknowledgement</th>
                             <th>Status</th>
@@ -337,11 +331,11 @@
                                 <td class="fw-semibold small">{{ $txn->transaction_type->label() }}</td>
                                 <td class="small">
                                     <div>From: {{ $txn->previousCustodian?->service_number ?? 'Intake' }}</div>
-                                    <div>To: {{ $txn->newCustodian?->display_identity ?? $txn->external_recipient ?? '—' }}</div>
+                                    <div>To: {{ $txn->newCustodian?->display_identity ?? $txn->external_recipient ?? '-' }}</div>
                                 </td>
                                 <td class="small nis-mono">
-                                    <div>{{ $txn->previousLocation?->location_code ?? '—' }}</div>
-                                    <div class="text-success">→ {{ $txn->newLocation?->location_code ?? 'Officer / Released' }}</div>
+                                    <div>{{ $txn->previousLocation?->location_code ?? '-' }}</div>
+                                    <div class="text-success">To: {{ $txn->newLocation?->location_code ?? 'Officer / Released' }}</div>
                                 </td>
                                 <td class="small">
                                     <div>{{ $txn->reason }}</div>
@@ -406,7 +400,7 @@
                             <tr>
                                 <td>
                                     <div class="fw-semibold">{{ $doc->title }}</div>
-                                    <div class="small text-muted">{{ $doc->document_type->label() }} • {{ $doc->original_filename }}</div>
+                                    <div class="small text-muted">{{ $doc->document_type->label() }} - {{ $doc->original_filename }}</div>
                                 </td>
                                 <td class="small">{{ $doc->mime_type }}<br>{{ $doc->formatted_size }}</td>
                                 <td class="nis-mono small text-muted">{{ substr($doc->sha256_hash, 0, 16) }}…</td>

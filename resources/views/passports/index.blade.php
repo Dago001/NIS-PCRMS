@@ -4,10 +4,7 @@
 @section('page_title', $isSearchMode ? 'Passport Search' : 'Passport Records')
 
 @section('content')
-    <x-page-header
-        :title="$isSearchMode ? 'Advanced Passport Search' : 'Passport Custody Registry'"
-        subtitle="Server-side filtered inventory. Sensitive passport numbers are masked by default; authorised views and searches are audited."
-    >
+    <x-page-header :title="$isSearchMode ? 'Passport Search' : 'Passport Records'">
         <x-slot:actions>
             <a href="{{ route('qr.scanner') }}" class="btn-nis-secondary">
                 <i data-lucide="qr-code" style="width:16px;height:16px;"></i>
@@ -22,7 +19,7 @@
         </x-slot:actions>
     </x-page-header>
 
-    <x-panel title="Search & Filter Criteria" icon="filter">
+    <x-panel title="Search & Filter">
         <form method="GET" action="{{ $isSearchMode ? route('passports.search') : route('passports.index') }}">
             <div class="row g-2">
                 <div class="col-12 col-md-4">
@@ -70,7 +67,7 @@
                     <select id="storage_room_id" name="storage_room_id" class="form-select">
                         <option value="">All Rooms</option>
                         @foreach($storageRooms as $r)
-                            <option value="{{ $r->id }}" @selected((string) request('storage_room_id') === (string) $r->id)>{{ $r->code }} — {{ $r->name }}</option>
+                            <option value="{{ $r->id }}" @selected((string) request('storage_room_id') === (string) $r->id)>{{ $r->code }} - {{ $r->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -125,15 +122,15 @@
                             </td>
                             <td>
                                 <div class="nis-mono fw-semibold">{{ $p->passport_number_masked }}</div>
-                                <div class="small text-muted">{{ $p->issuingCountry?->iso3 }} • {{ $p->passportType?->code }}</div>
+                                <div class="small text-muted">{{ $p->issuingCountry?->iso3 }} - {{ $p->passportType?->code }}</div>
                             </td>
                             <td>
                                 <div class="fw-semibold">{{ $p->holder?->full_name }}</div>
                                 <div class="small text-muted">{{ $p->holder?->nationality?->nationality ?? $p->holder?->nationality?->name }}</div>
                             </td>
                             <td class="small">
-                                <div class="fw-semibold">{{ $p->recoveryRecord?->recoveryCountry?->name ?? '—' }}</div>
-                                <div class="text-muted">{{ $p->recoveryRecord?->category?->name ?? '—' }}</div>
+                                <div class="fw-semibold">{{ $p->recoveryRecord?->recoveryCountry?->name ?? '-' }}</div>
+                                <div class="text-muted">{{ $p->recoveryRecord?->category?->name ?? '-' }}</div>
                             </td>
                             <td class="small">
                                 @if($p->currentStorageLocation)

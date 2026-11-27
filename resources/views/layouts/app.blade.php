@@ -14,7 +14,7 @@
     <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
-    <title>@yield('title', 'Dashboard') — NIS-PCRMS</title>
+    <title>@yield('title', 'Dashboard') - NIS-PCRMS</title>
     @vite(['resources/css/nis-design-system.css', 'resources/js/app.js'])
     @stack('scripts')
 </head>
@@ -115,7 +115,7 @@
             @endcanany
 
             @canany(['reports.view', 'audit.view', 'users.view', 'settings.manage'])
-                <div class="nis-nav-group-label">Governance & Admin</div>
+                <div class="nis-nav-group-label">Administration</div>
                 @can('reports.view')
                     <a href="{{ route('reports.index') }}" data-prefetch class="nis-nav-link {{ request()->routeIs('reports.*') ? 'is-active' : '' }}">
                         <i data-lucide="bar-chart-3"></i>
@@ -162,7 +162,7 @@
 
         <div class="nis-sidebar-footer">
             <div class="fw-semibold text-white">Nigeria Immigration Service</div>
-            <div>NIS No: {{ $user->service_number }} • {{ $user->primary_role_name }}</div>
+            <div>NIS No: {{ $user->service_number }} - {{ $user->primary_role_name }}</div>
         </div>
     </aside>
 
@@ -201,14 +201,14 @@
                         <span class="nis-officer-avatar">{{ $initials }}</span>
                         <span class="nis-officer-meta">
                             <span class="nis-officer-name d-block">{{ $user->name }}</span>
-                            <span class="nis-officer-sub d-block">{{ $user->rank }} • NIS {{ $user->service_number }}</span>
+                            <span class="nis-officer-sub d-block">{{ $user->rank }} - NIS {{ $user->service_number }}</span>
                         </span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="min-width:255px;border-color:var(--nis-border-strong);">
                         <li class="px-3 py-2 border-bottom">
                             <div class="fw-bold small">{{ $user->name }}</div>
                             <div class="text-muted" style="font-size:12px;">{{ $user->rank }}</div>
-                            <div class="nis-mono text-success mt-1" style="font-size:11.5px;">NIS {{ $user->service_number }} • {{ $user->primary_role_name }}</div>
+                            <div class="nis-mono text-success mt-1" style="font-size:11.5px;">NIS {{ $user->service_number }} - {{ $user->primary_role_name }}</div>
                         </li>
                         <li>
                             <a class="dropdown-item d-flex align-items-center gap-2 py-2 small" href="{{ route('mfa.setup') }}">
@@ -228,7 +228,7 @@
                                 @csrf
                                 <button type="submit" class="dropdown-item d-flex align-items-center gap-2 py-2 small text-danger">
                                     <i data-lucide="log-out" style="width:15px;height:15px;"></i>
-                                    <span>Sign Out Securely</span>
+                                    <span>Sign Out</span>
                                 </button>
                             </form>
                         </li>

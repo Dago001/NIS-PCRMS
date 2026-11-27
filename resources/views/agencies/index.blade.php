@@ -4,10 +4,7 @@
 @section('page_title', 'Foreign Agencies & Missions')
 
 @section('content')
-    <x-page-header
-        title="Foreign Agencies & Nigerian Diplomatic Missions"
-        subtitle="Manage international law enforcement partners, border forces, and Nigerian diplomatic missions transmitting recovered passports."
-    />
+    <x-page-header title="Foreign Agencies & Diplomatic Missions" />
 
     <ul class="nav nis-tabs" role="tablist">
         <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-agencies" type="button">Foreign Agencies ({{ $agencies->total() }})</button></li>
@@ -98,7 +95,7 @@
                                 <td class="nis-mono fw-semibold">{{ $m->code }}</td>
                                 <td class="fw-semibold">{{ $m->name }}</td>
                                 <td class="small">{{ $m->mission_type }}</td>
-                                <td class="small">{{ $m->country?->name }} — {{ $m->city }}</td>
+                                <td class="small">{{ $m->country?->name }} - {{ $m->city }}</td>
                                 <td class="fw-semibold">{{ $m->recovery_records_count }}</td>
                             </tr>
                         @endforeach

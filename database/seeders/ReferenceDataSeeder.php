@@ -97,7 +97,7 @@ class ReferenceDataSeeder extends Seeder
         }
 
         $formations = [
-            ['NIS-DFU-HQ', 'Document Fraud Unit — NIS Headquarters (Sauka)', 'Specialist Unit', 'FCT Abuja', 'Shehu Shagari Complex, Sauka, Airport Road, Abuja'],
+            ['NIS-DFU-HQ', 'Document Fraud Unit - NIS Headquarters (Sauka)', 'Specialist Unit', 'FCT Abuja', 'Shehu Shagari Complex, Sauka, Airport Road, Abuja'],
             ['NIS-HQ', 'NIS Service Headquarters', 'Headquarters', 'FCT Abuja', 'Sauka, Airport Road, Abuja'],
             ['NIS-MMIA', 'Murtala Muhammed International Airport Command', 'Airport Command', 'Lagos', 'MMIA Ikeja, Lagos'],
             ['NIS-NAIA', 'Nnamdi Azikiwe International Airport Command', 'Airport Command', 'FCT Abuja', 'NAIA Abuja'],
@@ -145,13 +145,13 @@ class ReferenceDataSeeder extends Seeder
             ['US-CBP', 'U.S. Customs and Border Protection', 'Border Force', 'US', 'Washington D.C.'],
             ['IT-PF', 'Polizia di Frontiera (Italian Border Police)', 'Police / Law Enforcement', 'IT', 'Rome'],
             ['DE-BPOL', 'Bundespolizei (German Federal Police)', 'Police / Law Enforcement', 'DE', 'Frankfurt'],
-            ['ES-CNP', 'Cuerpo Nacional de Policía — Fronteras', 'Police / Law Enforcement', 'ES', 'Madrid'],
+            ['ES-CNP', 'Cuerpo Nacional de Policía - Fronteras', 'Police / Law Enforcement', 'ES', 'Madrid'],
             ['FR-PAF', 'Police aux Frontières (PAF)', 'Border Force', 'FR', 'Paris'],
             ['NL-KMAR', 'Koninklijke Marechaussee (Royal Netherlands Marechaussee)', 'Border Force', 'NL', 'Schiphol'],
             ['AE-ICP', 'Federal Authority for Identity, Citizenship, Customs & Port Security (ICP)', 'Immigration Authority', 'AE', 'Abu Dhabi'],
             ['ZA-DHA', 'South African Department of Home Affairs', 'Immigration Authority', 'ZA', 'Pretoria'],
             ['GH-GIS', 'Ghana Immigration Service', 'Immigration Authority', 'GH', 'Accra'],
-            ['INT-SLTD', 'INTERPOL — Stolen & Lost Travel Documents Unit', 'INTERPOL / International', 'FR', 'Lyon'],
+            ['INT-SLTD', 'INTERPOL - Stolen & Lost Travel Documents Unit', 'INTERPOL / International', 'FR', 'Lyon'],
         ];
 
         foreach ($agencies as [$code, $name, $type, $iso2, $city]) {
@@ -188,11 +188,11 @@ class ReferenceDataSeeder extends Seeder
         // Physical Storage Vault Hierarchy: Room -> Cabinet -> Shelf -> Box -> Envelope/Pouch
         $roomA = StorageRoom::firstOrCreate(
             ['code' => 'RM-A'],
-            ['name' => 'Vault Room A — Primary DFU Evidence Vault', 'building' => 'NIS HQ Annex', 'floor' => 'Ground Floor', 'capacity' => 2000, 'is_active' => true]
+            ['name' => 'Vault Room A - Primary DFU Evidence Vault', 'building' => 'NIS HQ Annex', 'floor' => 'Ground Floor', 'capacity' => 2000, 'is_active' => true]
         );
         $roomB = StorageRoom::firstOrCreate(
             ['code' => 'RM-B'],
-            ['name' => 'Vault Room B — High-Security & Legal Hold Vault', 'building' => 'NIS HQ Annex', 'floor' => 'Ground Floor', 'capacity' => 1000, 'is_active' => true]
+            ['name' => 'Vault Room B - High-Security & Legal Hold Vault', 'building' => 'NIS HQ Annex', 'floor' => 'Ground Floor', 'capacity' => 1000, 'is_active' => true]
         );
 
         foreach (['CAB-01' => 'Cabinet 01 (Europe & Americas)', 'CAB-02' => 'Cabinet 02 (Africa & Middle East)', 'CAB-03' => 'Cabinet 03 (Active Cases & General)'] as $cabCode => $cabName) {
@@ -231,7 +231,7 @@ class ReferenceDataSeeder extends Seeder
         );
         $shfB1 = StorageShelf::firstOrCreate(
             ['storage_cabinet_id' => $cabB1->id, 'code' => 'SHF-01'],
-            ['name' => 'Shelf 01 — Court Exhibits', 'capacity' => 50, 'is_active' => true]
+            ['name' => 'Shelf 01 - Court Exhibits', 'capacity' => 50, 'is_active' => true]
         );
         $boxB1 = StorageBox::firstOrCreate(
             ['storage_shelf_id' => $shfB1->id, 'code' => 'BOX-001'],

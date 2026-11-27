@@ -1,13 +1,10 @@
 @extends('layouts.app')
 
 @section('title', 'System Settings')
-@section('page_title', 'System Settings & Governance')
+@section('page_title', 'System Settings')
 
 @section('content')
-    <x-page-header
-        title="System Settings & Security Policies"
-        subtitle="Configure lockout thresholds, separation of duties, approval levels, notification channels, and recovery objectives."
-    />
+    <x-page-header title="System Settings" />
 
     <form method="POST" action="{{ route('settings.update') }}">
         @csrf

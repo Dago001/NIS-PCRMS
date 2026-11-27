@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>Registration Acknowledgement — {{ $passport->tracking_number }}</title>
+    <title>Registration Acknowledgement - {{ $passport->tracking_number }}</title>
     <style>
         body { font-family: DejaVu Sans, Arial, sans-serif; font-size: 12px; color: #202923; margin: 24px; }
         .header { border-bottom: 2px solid #207027; padding-bottom: 12px; margin-bottom: 16px; }
@@ -25,7 +25,7 @@
                     </td>
                 @endif
                 <td style="border:none;padding:0;vertical-align:middle;">
-                    <div class="title">NIGERIA IMMIGRATION SERVICE — DOCUMENT FRAUD UNIT</div>
+                    <div class="title">NIGERIA IMMIGRATION SERVICE - DOCUMENT FRAUD UNIT</div>
                     <div class="subtitle">PASSPORT CUSTODY & RECORDS MANAGEMENT SYSTEM (NIS-PCRMS)</div>
                     <div style="margin-top:6px;font-weight:bold;">OFFICIAL PASSPORT REGISTRATION ACKNOWLEDGEMENT</div>
                 </td>
@@ -42,7 +42,7 @@
         <tr><th>Passport Number (Masked)</th><td>{{ $passport->passport_number_masked }} ({{ $passport->passportType->name }})</td></tr>
         <tr><th>Holder Full Name</th><td>{{ $passport->holder->full_name }} ({{ $passport->holder->nationality?->name }})</td></tr>
         <tr><th>Issuing Country</th><td>{{ $passport->issuingCountry->name }}</td></tr>
-        <tr><th>Recovery Classification</th><td>{{ $passport->recoveryRecord?->category?->name }} — {{ $passport->recoveryRecord?->recoveryCountry?->name }}</td></tr>
+        <tr><th>Recovery Classification</th><td>{{ $passport->recoveryRecord?->category?->name }} - {{ $passport->recoveryRecord?->recoveryCountry?->name }}</td></tr>
         <tr><th>Foreign Agency / Mission</th><td>{{ $passport->recoveryRecord?->foreignAgency?->name ?? 'N/A' }} / {{ $passport->recoveryRecord?->diplomaticMission?->name ?? 'N/A' }}</td></tr>
         <tr><th>Date Received by NIS</th><td>{{ $passport->date_received?->format('d M Y') }}</td></tr>
         <tr><th>Receiving Officer</th><td>{{ $passport->receivingOfficer?->display_identity }}</td></tr>

@@ -14,7 +14,7 @@
     <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
-    <title>@yield('title', 'Sign In') — NIS-PCRMS</title>
+    <title>@yield('title', 'Sign In') - NIS-PCRMS</title>
     @vite(['resources/css/nis-design-system.css', 'resources/js/app.js'])
 </head>
 <body class="nis-auth-body">
@@ -32,7 +32,7 @@
                 </picture>
                 <div class="min-w-0">
                     <div class="fw-bold" style="font-size:15px;color:var(--nis-charcoal);line-height:1.2;">Nigeria Immigration Service</div>
-                    <div style="font-size:12px;color:var(--nis-green-dark);font-weight:600;">Document Fraud Unit — NIS-PCRMS</div>
+                    <div style="font-size:12px;color:var(--nis-green-dark);font-weight:600;">Document Fraud Unit - NIS-PCRMS</div>
                 </div>
             </div>
 
@@ -50,7 +50,7 @@
         </div>
 
         <footer class="nis-auth-footer">
-            Nigeria Immigration Service — Authorised Personnel Only
+            Nigeria Immigration Service - Authorised Personnel Only
         </footer>
     </div>
 </div>

@@ -135,7 +135,7 @@ class DatabaseAndWorkflowIntegrityTest extends TestCase
             $this->actingAs($this->admin)->get(route($routeName))->assertOk();
         }
 
-        // Export CSV, XLSX, and PDF — all logged in immutable audit trail
+        // Export CSV, XLSX, and PDF - all logged in immutable audit trail
         $this->actingAs($this->admin)->get(route('reports.export', ['format' => 'csv', 'report_type' => 'total_inventory']))->assertOk();
         $this->actingAs($this->admin)->get(route('reports.export', ['format' => 'xlsx', 'report_type' => 'by_recovery_country']))->assertOk();
         $this->actingAs($this->admin)->get(route('reports.export', ['format' => 'pdf', 'report_type' => 'total_inventory']))->assertOk();

@@ -149,7 +149,7 @@ class SyntheticDemoSeeder extends Seeder
 
         // Put passport #3 into an active investigation case with a LEGAL HOLD
         $case = $invService->createCase([
-            'title' => 'Suspected Biodata Substitution Syndicate — Rome Transit',
+            'title' => 'Suspected Biodata Substitution Syndicate - Rome Transit',
             'lead_investigator_id' => $users['Investigating Officer']->id,
             'nature_of_investigation' => 'Passport Tampering & Biodata Substitution',
             'summary' => 'Forensic document examination requested following Italian Border Police seizure.',

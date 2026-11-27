@@ -1,21 +1,18 @@
 @extends('layouts.app')
 
-@section('title', 'Officer & User Management')
-@section('page_title', 'User & Officer Management')
+@section('title', 'User Management')
+@section('page_title', 'User Management')
 
 @section('content')
-    <x-page-header
-        title="Officer Accounts & RBAC Governance"
-        subtitle="Individual accountable officer accounts only. Shared accounts are prohibited. Enforce least-privilege role assignments."
-    />
+    <x-page-header title="User Management" />
 
     @can('users.manage')
-        <x-panel title="Provision New Individual Officer Account" icon="user-plus">
+        <x-panel title="Add Officer">
             @php($minLen = $passwordMinLength ?? \App\Support\NisValidation::passwordMinLength())
             <form method="POST" action="{{ route('users.store') }}" class="row g-2" data-prevent-double-submit data-password-policy data-min-length="{{ $minLen }}">
                 @csrf
                 <div class="col-12 col-md-3"><label class="form-label">Full Name *</label><input type="text" name="name" value="{{ old('name') }}" class="form-control" required></div>
-                <div class="col-6 col-md-2"><label class="form-label">NIS Number (5 Digits) *</label><input type="text" name="service_number" value="{{ old('service_number') }}" class="form-control nis-mono" required inputmode="numeric" pattern="[0-9]{5}" minlength="5" maxlength="5" data-digits-only="5" placeholder="10008"></div>
+                <div class="col-6 col-md-2"><label class="form-label">Service Number *</label><input type="text" name="service_number" value="{{ old('service_number') }}" class="form-control nis-mono" required inputmode="numeric" pattern="[0-9]{5}" minlength="5" maxlength="5" data-digits-only="5" placeholder="10008"></div>
                 <div class="col-6 col-md-3"><label class="form-label">Rank *</label><input type="text" name="rank" value="{{ old('rank', 'Superintendent of Immigration') }}" class="form-control" required></div>
                 <div class="col-12 col-md-4"><label class="form-label">Official Email *</label><input type="email" name="email" value="{{ old('email') }}" class="form-control" required></div>
 
@@ -34,35 +31,31 @@
                 </div>
 
                 <div class="col-12 col-md-4">
-                    <label class="form-label">Initial Password ({{ $minLen }}+ chars: letter, number, symbol) *</label>
+                    <label class="form-label">Initial Password *</label>
                     <input type="password" name="password" class="form-control" required minlength="{{ $minLen }}" data-policy-input>
                 </div>
                 <div class="col-12 col-md-4">
                     <label class="form-label">Confirm Password *</label>
                     <input type="password" name="password_confirmation" class="form-control" required minlength="{{ $minLen }}" data-policy-confirm>
                 </div>
-                <div class="col-12 col-md-4 d-flex align-items-end justify-content-between gap-2">
-                    <div class="small text-muted mb-2">
-                        <i data-lucide="shield-check" style="width:14px;height:14px;color:var(--nis-green);"></i>
-                        First login enforces password change &amp; Google Authenticator.
-                    </div>
-                    <button type="submit" class="btn-nis-primary flex-shrink-0">Create Officer</button>
+                <div class="col-12 col-md-4 d-flex align-items-end justify-content-end">
+                    <button type="submit" class="btn-nis-primary">Create Officer</button>
                 </div>
             </form>
         </x-panel>
     @endcan
 
-    <x-panel :title="'Registered NIS Officers ('.$users->total().')'" icon="users" :noPadding="true">
+    <x-panel :title="'Officers ('.$users->total().')'" :noPadding="true">
         <div class="nis-table-wrap">
             <table class="nis-table">
                 <thead>
                 <tr>
                     <th>Officer & Service No.</th>
                     <th>Rank / Unit</th>
-                    <th>Assigned Role</th>
+                    <th>Role</th>
                     <th>Status & MFA</th>
                     <th>Last Login</th>
-                    @can('users.manage')<th>Governance Update</th>@endcan
+                    @can('users.manage')<th>Actions</th>@endcan
                 </tr>
                 </thead>
                 <tbody>

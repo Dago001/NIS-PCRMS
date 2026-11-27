@@ -163,14 +163,14 @@ class ReportController extends Controller
             $rows = $items->map(fn (Passport $p) => [
                 $p->tracking_number,
                 $p->passport_number_masked,
-                $p->holder?->full_name ?? '—',
-                $p->holder?->nationality?->name ?? '—',
-                $p->issuingCountry?->name ?? '—',
-                $p->recoveryRecord?->recoveryCountry?->name ?? '—',
-                $p->recoveryRecord?->category?->name ?? '—',
+                $p->holder?->full_name ?? '-',
+                $p->holder?->nationality?->name ?? '-',
+                $p->issuingCountry?->name ?? '-',
+                $p->recoveryRecord?->recoveryCountry?->name ?? '-',
+                $p->recoveryRecord?->category?->name ?? '-',
                 $p->operational_status->label(),
                 $p->currentStorageLocation?->location_code ?? 'Not in Vault',
-                $p->currentCustodian?->display_identity ?? '—',
+                $p->currentCustodian?->display_identity ?? '-',
                 $p->created_at?->format('Y-m-d'),
             ])->all();
 
@@ -194,7 +194,7 @@ class ReportController extends Controller
 
             return [
                 'headings' => ['Recovery Country', 'Region', 'Passports Recovered'],
-                'rows' => $data->map(fn ($r) => [$r->name, $r->region ?? '—', (int) $r->total])->all(),
+                'rows' => $data->map(fn ($r) => [$r->name, $r->region ?? '-', (int) $r->total])->all(),
                 'summary' => ['total_records' => $data->sum('total')],
             ];
         }
@@ -345,11 +345,11 @@ class ReportController extends Controller
                 $t->transaction_at?->format('Y-m-d H:i'),
                 $t->passport?->tracking_number,
                 $t->transaction_type->label(),
-                $t->initiatingOfficer?->display_identity ?? '—',
-                $t->receivingOfficer?->display_identity ?? $t->external_recipient ?? '—',
-                $t->approvingOfficer?->display_identity ?? '—',
-                $t->previousLocation?->location_code ?? '—',
-                $t->newLocation?->location_code ?? '—',
+                $t->initiatingOfficer?->display_identity ?? '-',
+                $t->receivingOfficer?->display_identity ?? $t->external_recipient ?? '-',
+                $t->approvingOfficer?->display_identity ?? '-',
+                $t->previousLocation?->location_code ?? '-',
+                $t->newLocation?->location_code ?? '-',
                 strtoupper($t->status),
                 $t->reason,
             ])->all(),

@@ -4,12 +4,9 @@
 @section('page_title', 'Resume Draft Registration')
 
 @section('content')
-    <x-page-header
-        :title="'Resume Draft: '.$passport->tracking_number"
-        subtitle="Complete missing operational details and finalise the passport registration."
-    >
+    <x-page-header :title="'Edit Draft - '.$passport->tracking_number">
         <x-slot:actions>
-            <a href="{{ route('passports.index') }}" class="btn-nis-secondary">Back to Registry</a>
+            <a href="{{ route('passports.index') }}" class="btn-nis-secondary">Back to Records</a>
         </x-slot:actions>
     </x-page-header>
 

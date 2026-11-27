@@ -38,7 +38,7 @@ class StorageEnvelope extends Model
         $cabinet = $shelf?->cabinet;
         $room = $cabinet?->room;
 
-        return implode(' → ', array_filter([
+        return implode(' / ', array_filter([
             $room?->code,
             $cabinet?->code,
             $shelf?->code,

@@ -1,13 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Physical Storage Management')
-@section('page_title', 'Physical Storage Management')
+@section('title', 'Storage Management')
+@section('page_title', 'Storage Management')
 
 @section('content')
-    <x-page-header
-        title="Physical Vault Storage Hierarchy"
-        subtitle="Room → Cabinet → Shelf → Box → Envelope/Pouch. Every stored passport has one unique active physical location."
-    />
+    <x-page-header title="Storage Management" />
 
     <ul class="nav nis-tabs" role="tablist">
         <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-vault-tree" type="button">Vault Hierarchy ({{ $rooms->count() }} Rooms)</button></li>
@@ -22,7 +19,7 @@
         {{-- TAB 1: Hierarchical Tree --}}
         <div class="tab-pane fade show active" id="tab-vault-tree">
             @foreach($rooms as $room)
-                <x-panel :title="$room->code.' — '.$room->name" icon="archive">
+                <x-panel :title="$room->code.' - '.$room->name" icon="archive">
                     <x-slot:headerActions>
                         <span class="small text-muted">Custodian: {{ $room->custodian?->name ?? 'DFU Vault Pool' }}</span>
                         <x-status-badge variant="success">{{ $room->active_locations_count }} / {{ $room->capacity }} Occupied</x-status-badge>
@@ -33,15 +30,15 @@
                             <div class="col-12 col-lg-6">
                                 <div class="p-3 border rounded" style="background:var(--nis-surface-subtle);">
                                     <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <div class="fw-bold"><span class="nis-mono text-success">{{ $cab->code }}</span> — {{ $cab->name }}</div>
+                                        <div class="fw-bold"><span class="nis-mono text-success">{{ $cab->code }}</span> - {{ $cab->name }}</div>
                                         <x-status-badge variant="neutral">{{ $cab->active_locations_count }} / {{ $cab->capacity }}</x-status-badge>
                                     </div>
                                     @foreach($cab->shelves as $shf)
                                         <div class="nis-tree-level">
-                                            <div class="small fw-semibold mb-1">{{ $shf->code }} — {{ $shf->name }} ({{ $shf->active_locations_count }} stored)</div>
+                                            <div class="small fw-semibold mb-1">{{ $shf->code }} - {{ $shf->name }} ({{ $shf->active_locations_count }} stored)</div>
                                             @foreach($shf->boxes as $box)
                                                 <div class="nis-tree-level">
-                                                    <div class="small text-muted mb-1">{{ $box->code }} — {{ $box->name }}</div>
+                                                    <div class="small text-muted mb-1">{{ $box->code }} - {{ $box->name }}</div>
                                                     <div class="d-flex flex-wrap gap-1 mt-1">
                                                         @foreach($box->envelopes as $env)
                                                             @if($env->activeLocation)
@@ -87,7 +84,7 @@
                                 <td class="nis-mono fw-bold">{{ $loc->passport->tracking_number }}</td>
                                 <td class="nis-mono">{{ $loc->passport->passport_number_masked }}</td>
                                 <td>{{ $loc->passport->holder?->full_name }}</td>
-                                <td class="small">{{ $loc->assignedBy?->service_number }} • {{ $loc->assigned_at?->format('d M Y H:i') }}</td>
+                                <td class="small">{{ $loc->assignedBy?->service_number }} - {{ $loc->assigned_at?->format('d M Y H:i') }}</td>
                                 <td class="text-end"><a href="{{ route('passports.show', $loc->passport) }}" class="btn-nis-secondary btn-nis-sm">Dossier</a></td>
                             </tr>
                         @empty
@@ -112,7 +109,7 @@
                             <label class="form-label">Vault Room <span class="text-danger">*</span></label>
                             <select name="storage_room_id" class="form-select" required>
                                 @foreach($rooms as $room)
-                                    <option value="{{ $room->id }}">{{ $room->code }} — {{ $room->name }} (System Count: {{ $room->active_locations_count }})</option>
+                                    <option value="{{ $room->id }}">{{ $room->code }} - {{ $room->name }} (System Count: {{ $room->active_locations_count }})</option>
                                 @endforeach
                             </select>
                         </div>
@@ -180,7 +177,7 @@
                             <form method="POST" action="{{ route('storage.cabinets.store') }}" class="row g-2">
                                 @csrf
                                 <div class="col-12"><label class="form-label">Parent Room</label>
-                                    <select name="storage_room_id" class="form-select" required>@foreach($rooms as $r)<option value="{{ $r->id }}">{{ $r->code }} — {{ $r->name }}</option>@endforeach</select>
+                                    <select name="storage_room_id" class="form-select" required>@foreach($rooms as $r)<option value="{{ $r->id }}">{{ $r->code }} - {{ $r->name }}</option>@endforeach</select>
                                 </div>
                                 <div class="col-4"><label class="form-label">Code</label><input type="text" name="code" class="form-control nis-mono" required placeholder="CAB-04"></div>
                                 <div class="col-5"><label class="form-label">Name</label><input type="text" name="name" class="form-control" required placeholder="Cabinet 04"></div>
@@ -195,7 +192,7 @@
                                 @csrf
                                 <div class="col-12"><label class="form-label">Parent Cabinet</label>
                                     <select name="storage_cabinet_id" class="form-select" required>
-                                        @foreach($rooms as $r)@foreach($r->cabinets as $c)<option value="{{ $c->id }}">{{ $r->code }} → {{ $c->code }}</option>@endforeach @endforeach
+                                        @foreach($rooms as $r)@foreach($r->cabinets as $c)<option value="{{ $c->id }}">{{ $r->code }} / {{ $c->code }}</option>@endforeach @endforeach
                                     </select>
                                 </div>
                                 <div class="col-5"><label class="form-label">Code</label><input type="text" name="code" class="form-control nis-mono" required placeholder="SHF-03"></div>
@@ -211,7 +208,7 @@
                                 @csrf
                                 <div class="col-12"><label class="form-label">Parent Shelf</label>
                                     <select name="storage_shelf_id" class="form-select" required>
-                                        @foreach($rooms as $r)@foreach($r->cabinets as $c)@foreach($c->shelves as $s)<option value="{{ $s->id }}">{{ $r->code }} → {{ $c->code }} → {{ $s->code }}</option>@endforeach @endforeach @endforeach
+                                        @foreach($rooms as $r)@foreach($r->cabinets as $c)@foreach($c->shelves as $s)<option value="{{ $s->id }}">{{ $r->code }} / {{ $c->code }} / {{ $s->code }}</option>@endforeach @endforeach @endforeach
                                     </select>
                                 </div>
                                 <div class="col-5"><label class="form-label">Code</label><input type="text" name="code" class="form-control nis-mono" required placeholder="BOX-003"></div>
@@ -227,7 +224,7 @@
                                 @csrf
                                 <div class="col-12"><label class="form-label">Parent Box</label>
                                     <select name="storage_box_id" class="form-select" required>
-                                        @foreach($rooms as $r)@foreach($r->cabinets as $c)@foreach($c->shelves as $s)@foreach($s->boxes as $b)<option value="{{ $b->id }}">{{ $r->code }}→{{ $c->code }}→{{ $s->code }}→{{ $b->code }}</option>@endforeach @endforeach @endforeach @endforeach
+                                        @foreach($rooms as $r)@foreach($r->cabinets as $c)@foreach($c->shelves as $s)@foreach($s->boxes as $b)<option value="{{ $b->id }}">{{ $r->code }} / {{ $c->code }} / {{ $s->code }} / {{ $b->code }}</option>@endforeach @endforeach @endforeach @endforeach
                                     </select>
                                 </div>
                                 <div class="col-5"><label class="form-label">Code</label><input type="text" name="code" class="form-control nis-mono" required placeholder="PCH-0026"></div>

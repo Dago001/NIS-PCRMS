@@ -1,20 +1,16 @@
 @extends('layouts.app')
 
-@section('title', 'Immutable Audit Trail')
-@section('page_title', 'Immutable Audit Trail')
+@section('title', 'Audit Trail')
+@section('page_title', 'Audit Trail')
 
 @section('content')
-    <x-page-header
-        title="Cryptographically Hash-Chained Audit Ledger"
-        subtitle="Append-only operational ledger protected by SHA-256 hash chaining and database triggers. Historical events cannot be silently modified or deleted."
-    >
+    <x-page-header title="Audit Trail">
         <x-slot:actions>
             @can('audit.verify')
                 <form method="POST" action="{{ route('audit.verify') }}">
                     @csrf
                     <button type="submit" class="btn-nis-primary">
-                        <i data-lucide="shield-check" style="width:15px;height:15px;"></i>
-                        <span>Verify SHA-256 Hash Chain</span>
+                        <span>Verify Chain Integrity</span>
                     </button>
                 </form>
             @endcan
@@ -22,8 +18,8 @@
     </x-page-header>
 
     @if($chainResult)
-        <x-alert :type="$chainResult['valid'] ? 'success' : 'danger'" :title="$chainResult['valid'] ? 'Audit Chain Integrity Verified' : 'Audit Integrity Alert'">
-            Checked {{ $chainResult['checked'] }} sequential entries.
+        <x-alert :type="$chainResult['valid'] ? 'success' : 'danger'" :title="$chainResult['valid'] ? 'Audit Chain Verified' : 'Audit Integrity Alert'">
+            Checked {{ $chainResult['checked'] }} entries.
             @if(!$chainResult['valid'])
                 Broken at sequence #{{ $chainResult['broken_sequence'] }}: {{ $chainResult['reason'] }}
             @endif
@@ -31,14 +27,14 @@
     @endif
 
     <ul class="nav nis-tabs" role="tablist">
-        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-audit-ledger" type="button">Audit Ledger ({{ $logs->total() }})</button></li>
-        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-login-history" type="button">Authentication & Failed Login Monitor</button></li>
-        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-doc-access" type="button">Document Access Logs</button></li>
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-audit-ledger" type="button">Audit Log ({{ $logs->total() }})</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-login-history" type="button">Login History</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-doc-access" type="button">Document Access</button></li>
     </ul>
 
     <div class="tab-content">
         <div class="tab-pane fade show active" id="tab-audit-ledger">
-            <x-panel title="Filter Audit Records" icon="filter">
+            <x-panel title="Filter">
                 <form method="GET" action="{{ route('audit.index') }}" class="row g-2">
                     <div class="col-6 col-md-2">
                         <label class="form-label">Category</label>
@@ -59,7 +55,7 @@
                 </form>
             </x-panel>
 
-            <x-panel title="Immutable Audit Entries" icon="history" :noPadding="true">
+            <x-panel title="Audit Entries" :noPadding="true">
                 <div class="nis-table-wrap">
                     <table class="nis-table">
                         <thead>
@@ -69,7 +65,7 @@
                             <th>Officer & Role</th>
                             <th>Category / Action</th>
                             <th>Event Description</th>
-                            <th>IP & SHA-256 Digest</th>
+                            <th>IP & Digest</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -88,7 +84,7 @@
                                 <td class="small">{{ $log->description }}</td>
                                 <td class="nis-mono small text-muted">
                                     <div>{{ $log->ip_address }}</div>
-                                    <div title="{{ $log->record_hash }}">{{ substr($log->record_hash, 0, 14) }}…</div>
+                                    <div title="{{ $log->record_hash }}">{{ substr($log->record_hash, 0, 14) }}...</div>
                                 </td>
                             </tr>
                         @endforeach
@@ -102,7 +98,7 @@
         </div>
 
         <div class="tab-pane fade" id="tab-login-history">
-            <x-panel title="Recent Authentication & Failed Login Events" icon="lock" :noPadding="true">
+            <x-panel title="Login History" :noPadding="true">
                 <div class="nis-table-wrap">
                     <table class="nis-table">
                         <thead><tr><th>Timestamp</th><th>Identifier Attempted</th><th>Officer</th><th>Status</th><th>IP Address</th><th>Details</th></tr></thead>
@@ -114,7 +110,7 @@
                                 <td class="small">{{ $lh->user?->display_identity ?? 'Unknown' }}</td>
                                 <td><x-status-badge :variant="$lh->status === 'success' ? 'success' : ($lh->status === 'logout' ? 'neutral' : 'danger')">{{ strtoupper($lh->status) }}</x-status-badge></td>
                                 <td class="nis-mono small">{{ $lh->ip_address }}</td>
-                                <td class="small text-muted">{{ $lh->failure_reason ?? '—' }}</td>
+                                <td class="small text-muted">{{ $lh->failure_reason ?? '-' }}</td>
                             </tr>
                         @empty
                             <tr><td colspan="6" class="text-center text-muted py-4">No login events recorded.</td></tr>
@@ -126,7 +122,7 @@
         </div>
 
         <div class="tab-pane fade" id="tab-doc-access">
-            <x-panel title="Private Vault Document Access Log" icon="file-lock-2" :noPadding="true">
+            <x-panel title="Document Access Log" :noPadding="true">
                 <div class="nis-table-wrap">
                     <table class="nis-table">
                         <thead><tr><th>Timestamp</th><th>Officer</th><th>Action</th><th>Document Type & ID</th><th>Passport</th><th>IP</th></tr></thead>
@@ -137,7 +133,7 @@
                                 <td class="small">{{ $dl->user?->display_identity }}</td>
                                 <td><x-status-badge variant="info">{{ strtoupper($dl->action) }}</x-status-badge></td>
                                 <td class="nis-mono small">{{ $dl->document_type }} #{{ $dl->document_id }}</td>
-                                <td class="nis-mono small">{{ $dl->passport?->tracking_number ?? '—' }}</td>
+                                <td class="nis-mono small">{{ $dl->passport?->tracking_number ?? '-' }}</td>
                                 <td class="nis-mono small">{{ $dl->ip_address }}</td>
                             </tr>
                         @empty

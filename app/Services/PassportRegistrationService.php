@@ -170,7 +170,7 @@ class PassportRegistrationService
             if (! $asDraft) {
                 $this->notifications->notifyRoles(
                     roleNames: ['Custody Officer', 'Unit Commander'],
-                    title: 'New Passport Registered — Storage Assignment Required',
+                    title: 'New Passport Registered - Storage Assignment Required',
                     message: "Passport {$passport->tracking_number} ({$passport->passport_number_masked}) registered by {$officer->display_identity} awaits physical storage assignment.",
                     category: 'passport',
                     severity: 'info',

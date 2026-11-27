@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Registration Acknowledgement — '.$passport->tracking_number)
+@section('title', 'Registration Acknowledgement - '.$passport->tracking_number)
 @section('page_title', 'Registration Acknowledgement')
 
 @section('content')
@@ -18,7 +18,7 @@
                 <img src="{{ asset('images/nis-logo.png') }}" alt="NIS Logo" class="nis-logo-img nis-logo-md" width="48" height="48">
                 <div>
                     <div class="fw-bold" style="font-size:17px;color:var(--nis-green-dark);">NIGERIA IMMIGRATION SERVICE</div>
-                    <div class="fw-semibold">DOCUMENT FRAUD UNIT — PASSPORT CUSTODY & RECORDS MANAGEMENT</div>
+                    <div class="fw-semibold">DOCUMENT FRAUD UNIT - PASSPORT CUSTODY & RECORDS MANAGEMENT</div>
                     <div class="small text-muted">OFFICIAL PASSPORT INTAKE & REGISTRATION ACKNOWLEDGEMENT</div>
                 </div>
             </div>

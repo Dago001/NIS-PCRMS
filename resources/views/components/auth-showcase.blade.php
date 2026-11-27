@@ -39,7 +39,7 @@
                 </picture>
                 <div>
                     <div class="nis-showcase-org">Nigeria Immigration Service</div>
-                    <div class="nis-showcase-unit">Document Fraud Unit — NIS-PCRMS</div>
+                    <div class="nis-showcase-unit">Document Fraud Unit - NIS-PCRMS</div>
                 </div>
             </div>
         </div>

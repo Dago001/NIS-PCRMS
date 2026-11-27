@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>Release Receipt — {{ $receipt->receipt_number }}</title>
+    <title>Release Receipt - {{ $receipt->receipt_number }}</title>
     <style>
         body { font-family: DejaVu Sans, Arial, sans-serif; font-size: 12px; color: #202923; margin: 24px; }
         .hdr { border-bottom: 2px solid #207027; padding-bottom: 10px; margin-bottom: 14px; }
@@ -27,7 +27,7 @@
                     </td>
                 @endif
                 <td style="border:none;padding:0;vertical-align:middle;">
-                    <div class="title">NIGERIA IMMIGRATION SERVICE — DOCUMENT FRAUD UNIT</div>
+                    <div class="title">NIGERIA IMMIGRATION SERVICE - DOCUMENT FRAUD UNIT</div>
                     <div style="font-weight:bold;margin-top:3px;">OFFICIAL PASSPORT RELEASE RECEIPT</div>
                     <div style="font-size:10px;color:#5A665D;">Receipt No: {{ $receipt->receipt_number }} | Release Request: {{ $receipt->releaseRequest->request_ref }}</div>
                 </td>
@@ -43,7 +43,7 @@
         <tr><th>Passport Number (Masked)</th><td>{{ $receipt->passport->passport_number_masked }} ({{ $receipt->passport->passportType->name }})</td></tr>
         <tr><th>Passport Holder Name</th><td>{{ $receipt->passport->holder->full_name }}</td></tr>
         <tr><th>Claimant / Recipient Name</th><td><strong>{{ $receipt->claimant_full_name }}</strong></td></tr>
-        <tr><th>Verified Identification</th><td>{{ $receipt->claimant_id_type }} — {{ $receipt->claimant_id_masked }}</td></tr>
+        <tr><th>Verified Identification</th><td>{{ $receipt->claimant_id_type }} - {{ $receipt->claimant_id_masked }}</td></tr>
         <tr><th>Approving Officer</th><td>{{ $receipt->approver?->display_identity ?? 'N/A' }}</td></tr>
         <tr><th>Releasing Officer</th><td>{{ $receipt->releaser?->display_identity }}</td></tr>
         <tr><th>Release Timestamp</th><td>{{ $receipt->issued_at->format('d M Y H:i:s T') }}</td></tr>

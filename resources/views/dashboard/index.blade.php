@@ -10,10 +10,7 @@
 @section('content')
     @php $kpis = $data['kpis']; @endphp
 
-    <x-page-header
-        title="DFU Operations Overview"
-        subtitle="Real-time passport inventory, physical vault status, active investigations, and release governance from live database records."
-    >
+    <x-page-header title="Dashboard">
         <x-slot:actions>
             @can('passports.create')
                 <a href="{{ route('passports.create') }}" class="btn-nis-primary">
@@ -30,42 +27,40 @@
         </x-slot:actions>
     </x-page-header>
 
-    {{-- All 11+ Required Live Database KPIs --}}
     <div class="nis-kpi-grid">
-        <x-stat-tile label="Total Passports Registered" :value="$kpis['total_registered']" sub="Finalised inventory" tone="primary" />
-        <x-stat-tile label="Total in NIS Custody" :value="$kpis['total_in_custody']" sub="Active DFU holdings" tone="primary" />
-        <x-stat-tile label="Newly Received (7d)" :value="$kpis['newly_received']" sub="Recent intake" />
-        <x-stat-tile label="Awaiting Registration" :value="$kpis['awaiting_registration']" sub="Saved drafts" tone="warning" />
-        <x-stat-tile label="In Physical Storage" :value="$kpis['in_storage']" sub="Assigned vault slots" />
-        <x-stat-tile label="Under Investigation" :value="$kpis['under_investigation']" sub="Active forensic cases" />
-        <x-stat-tile label="Temporarily Issued" :value="$kpis['temporarily_issued']" sub="Checked out to officers" tone="warning" />
-        <x-stat-tile label="Awaiting Release Approval" :value="$kpis['awaiting_release_approval']" sub="Command queue" tone="warning" />
-        <x-stat-tile label="Approved for Collection" :value="$kpis['approved_for_release']" sub="Ready for handover" />
-        <x-stat-tile label="Released" :value="$kpis['released']" sub="Official receipts issued" />
-        <x-stat-tile label="Transferred" :value="$kpis['transferred']" sub="External formations/missions" />
-        <x-stat-tile label="Under Legal / Inv. Hold" :value="$kpis['under_legal_hold']" sub="Release locked" tone="danger" />
+        <x-stat-tile label="Total Registered" :value="$kpis['total_registered']" tone="primary" />
+        <x-stat-tile label="In NIS Custody" :value="$kpis['total_in_custody']" tone="primary" />
+        <x-stat-tile label="Newly Received (7d)" :value="$kpis['newly_received']" />
+        <x-stat-tile label="Drafts" :value="$kpis['awaiting_registration']" tone="warning" />
+        <x-stat-tile label="In Storage" :value="$kpis['in_storage']" />
+        <x-stat-tile label="Under Investigation" :value="$kpis['under_investigation']" />
+        <x-stat-tile label="Temporarily Issued" :value="$kpis['temporarily_issued']" tone="warning" />
+        <x-stat-tile label="Pending Release" :value="$kpis['awaiting_release_approval']" tone="warning" />
+        <x-stat-tile label="Approved for Collection" :value="$kpis['approved_for_release']" />
+        <x-stat-tile label="Released" :value="$kpis['released']" />
+        <x-stat-tile label="Transferred" :value="$kpis['transferred']" />
+        <x-stat-tile label="Legal / Inv. Hold" :value="$kpis['under_legal_hold']" tone="danger" />
     </div>
 
-    {{-- Live Analytics Charts (Chart.js) --}}
     <script id="nisDashboardChartsData" type="application/json">@json($data['charts'])</script>
 
     <div class="row g-3 mb-3">
         <div class="col-12 col-xl-5">
-            <x-panel title="Monthly Registration & Release Trends" icon="trending-up">
+            <x-panel title="Monthly Registrations & Releases">
                 <div style="height:240px;position:relative;">
                     <canvas id="monthlyTrendsChart"></canvas>
                 </div>
             </x-panel>
         </div>
         <div class="col-12 col-md-6 col-xl-4">
-            <x-panel title="Recovery Trends by Country" icon="globe">
+            <x-panel title="Recoveries by Country">
                 <div style="height:240px;position:relative;">
                     <canvas id="recoveryCountryChart"></canvas>
                 </div>
             </x-panel>
         </div>
         <div class="col-12 col-md-6 col-xl-3">
-            <x-panel title="Distribution by Nationality" icon="pie-chart">
+            <x-panel title="Holders by Nationality">
                 <div style="height:240px;position:relative;">
                     <canvas id="nationalityDistChart"></canvas>
                 </div>
@@ -73,17 +68,16 @@
         </div>
     </div>
 
-    {{-- Operational Queues: Pending Approvals & Overdue Returns --}}
     <div class="row g-3 mb-3">
         <div class="col-12 col-lg-6">
-            <x-panel title="Pending Release & Transfer Approvals" icon="clipboard-check" :noPadding="true">
+            <x-panel title="Pending Approvals" :noPadding="true">
                 <x-slot:headerActions>
                     <a href="{{ route('releases.index') }}" class="btn-nis-secondary btn-nis-sm">Releases</a>
                     <a href="{{ route('custody.index') }}" class="btn-nis-secondary btn-nis-sm">Custody</a>
                 </x-slot:headerActions>
 
                 @if($data['pending_release_approvals']->isEmpty() && $data['pending_transfer_approvals']->isEmpty())
-                    <x-empty-state icon="check-circle" title="No Pending Approvals" message="All release and custody transfer requests are currently up to date." />
+                    <x-empty-state title="No pending approvals." />
                 @else
                     <div class="nis-table-wrap">
                         <table class="nis-table">
@@ -129,9 +123,9 @@
         </div>
 
         <div class="col-12 col-lg-6">
-            <x-panel title="Overdue Temporary Returns" icon="clock-alert" :noPadding="true">
+            <x-panel title="Overdue Returns" :noPadding="true">
                 @if($data['overdue_returns']->isEmpty())
-                    <x-empty-state icon="check-circle" title="No Overdue Returns" message="All temporarily issued passports are within their authorised return windows." />
+                    <x-empty-state title="No overdue returns." />
                 @else
                     <div class="nis-table-wrap">
                         <table class="nis-table">
@@ -170,10 +164,9 @@
         </div>
     </div>
 
-    {{-- Storage Vault Occupancy & Recent Immutable Audit Activity --}}
     <div class="row g-3">
         <div class="col-12 col-lg-5">
-            <x-panel title="Physical Vault Storage Inventory" icon="archive" :noPadding="true">
+            <x-panel title="Vault Occupancy" :noPadding="true">
                 <x-slot:headerActions>
                     @can('storage.view')
                         <a href="{{ route('storage.index') }}" class="btn-nis-secondary btn-nis-sm">Manage Vault</a>
@@ -215,7 +208,7 @@
         </div>
 
         <div class="col-12 col-lg-7">
-            <x-panel title="Recent Operational & Audit Activity" icon="history" :noPadding="true">
+            <x-panel title="Recent Activity" :noPadding="true">
                 <x-slot:headerActions>
                     @can('audit.view')
                         <a href="{{ route('audit.index') }}" class="btn-nis-secondary btn-nis-sm">Full Audit Trail</a>

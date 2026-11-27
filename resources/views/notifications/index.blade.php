@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
 @section('title', 'Notifications')
-@section('page_title', 'Notifications & Alerts')
+@section('page_title', 'Notifications')
 
 @section('content')
-    <x-page-header title="Internal Operational Notifications" :subtitle="$unreadCount.' unread alert(s)'">
+    <x-page-header title="Notifications" :subtitle="$unreadCount > 0 ? $unreadCount.' unread' : null">
         <x-slot:actions>
             @if($unreadCount > 0)
                 <form method="POST" action="{{ route('notifications.read-all') }}">
@@ -15,9 +15,9 @@
         </x-slot:actions>
     </x-page-header>
 
-    <x-panel title="Alert Inbox" icon="bell" :noPadding="true">
+    <x-panel title="Inbox" :noPadding="true">
         @if($notifications->isEmpty())
-            <x-empty-state icon="bell-off" title="No Notifications" message="Operational alerts for registrations, transfers, approvals, holds, and discrepancies appear here." />
+            <x-empty-state title="No notifications." />
         @else
             <div class="list-group list-group-flush">
                 @foreach($notifications as $notif)

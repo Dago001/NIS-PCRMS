@@ -190,7 +190,7 @@ class ReleaseService
                 'entitlement_verified' => $entitlementPassed,
                 'hold_check_passed' => true,
                 'hold_check_at' => now(),
-                'hold_check_notes' => 'Clear — no active legal or investigative holds.',
+                'hold_check_notes' => 'Clear - no active legal or investigative holds.',
                 'status' => $allPassed ? 'pending_approval' : 'pending_verification',
             ]);
 
@@ -458,7 +458,7 @@ class ReleaseService
                 $passport,
                 PassportStatus::RELEASED,
                 $releasingOfficer,
-                "Released to {$locked->claimant_full_name} — Receipt {$receipt->receipt_number}"
+                "Released to {$locked->claimant_full_name} - Receipt {$receipt->receipt_number}"
             );
 
             $this->audit->log(
@@ -477,7 +477,7 @@ class ReleaseService
 
             $this->notifications->notifyRoles(
                 roleNames: ['Unit Commander', 'Audit Officer'],
-                title: "Passport Released — Receipt {$receipt->receipt_number}",
+                title: "Passport Released - Receipt {$receipt->receipt_number}",
                 message: "Passport {$passport->tracking_number} was formally released to {$locked->claimant_full_name} by {$releasingOfficer->display_identity}.",
                 category: 'release',
                 severity: 'info',

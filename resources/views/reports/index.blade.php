@@ -4,10 +4,7 @@
 @section('page_title', 'Reports and Analytics')
 
 @section('content')
-    <x-page-header
-        title="Institutional Reports & Operational Analytics"
-        subtitle="Generate official DFU reports with date, officer, country, and status filters. All sensitive exports are recorded in the audit ledger."
-    >
+    <x-page-header title="Reports">
         <x-slot:actions>
             @can('reports.export')
                 @php $exportQuery = request()->query(); @endphp
@@ -27,7 +24,7 @@
         </x-slot:actions>
     </x-page-header>
 
-    <x-panel title="Report Selection & Filter Parameters" icon="sliders-horizontal">
+    <x-panel title="Report Filters">
         <form method="GET" action="{{ route('reports.index') }}" class="row g-2">
             <div class="col-12 col-md-4">
                 <label class="form-label">Report Type</label>
@@ -59,7 +56,7 @@
                 <select name="officer_id" class="form-select">
                     <option value="">All Officers</option>
                     @foreach($officers as $o)
-                        <option value="{{ $o->id }}" @selected((string) request('officer_id') === (string) $o->id)>{{ $o->service_number }} — {{ $o->name }}</option>
+                        <option value="{{ $o->id }}" @selected((string) request('officer_id') === (string) $o->id)>{{ $o->service_number }} - {{ $o->name }}</option>
                     @endforeach
                 </select>
             </div>
@@ -96,7 +93,7 @@
                     @foreach($rows as $row)
                         <tr>
                             @foreach($row as $cell)
-                                <td class="small">{{ $cell ?? '—' }}</td>
+                                <td class="small">{{ $cell ?? '-' }}</td>
                             @endforeach
                         </tr>
                     @endforeach

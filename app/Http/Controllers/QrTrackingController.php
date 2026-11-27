@@ -79,7 +79,7 @@ class QrTrackingController extends Controller
         abort_unless($request->user()->can('passports.print_qr'), 403);
 
         $passport->load(['issuingCountry', 'passportType', 'currentStorageLocation']);
-        // QR encodes ONLY the opaque tracking route — zero passport holder PII!
+        // QR encodes ONLY the opaque tracking route - zero passport holder PII!
         $qrUrl = route('qr.resolve', ['token' => $passport->qr_token]);
         $qrSvgBase64 = base64_encode((string) QrCode::format('svg')->size(180)->margin(1)->generate($qrUrl));
 

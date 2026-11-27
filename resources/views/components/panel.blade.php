@@ -4,12 +4,7 @@
     @if($title || isset($headerActions))
         <div class="nis-panel-header">
             @if($title)
-                <h2 class="nis-panel-title">
-                    @if($icon)
-                        <i data-lucide="{{ $icon }}" style="width:16px;height:16px;color:var(--nis-green);"></i>
-                    @endif
-                    <span>{{ $title }}</span>
-                </h2>
+                <h2 class="nis-panel-title">{{ $title }}</h2>
             @endif
             @if(isset($headerActions))
                 <div class="d-flex flex-wrap align-items-center gap-2">

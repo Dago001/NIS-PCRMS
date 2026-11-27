@@ -1,13 +1,10 @@
 @extends('layouts.app')
 
 @section('title', 'Release Management')
-@section('page_title', 'Controlled Release Management')
+@section('page_title', 'Release Management')
 
 @section('content')
-    <x-page-header
-        title="Controlled Passport Release Workflow"
-        subtitle="Enforced verification, automated legal/investigative hold clearance, multi-level supervisor approval (separation of duties), and official release receipts."
-    />
+    <x-page-header title="Release Management" />
 
     @can('releases.create')
         <x-panel id="newReleasePanel" title="Initiate Passport Release Request" icon="file-check">
@@ -19,7 +16,7 @@
                         <option value="">Choose Passport...</option>
                         @foreach($eligiblePassports as $p)
                             <option value="{{ $p->id }}" @selected((string) request('passport_id', old('passport_id')) === (string) $p->id)>
-                                {{ $p->tracking_number }} — {{ $p->holder?->full_name }} ({{ $p->passport_number_masked }})
+                                {{ $p->tracking_number }} - {{ $p->holder?->full_name }} ({{ $p->passport_number_masked }})
                             </option>
                         @endforeach
                     </select>
