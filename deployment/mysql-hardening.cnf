@@ -1,0 +1,25 @@
+[mysqld]
+# NIS-PCRMS MySQL 8.4 LTS Production Hardening Profile
+default_storage_engine = InnoDB
+character-set-server = utf8mb4
+collation-server = utf8mb4_unicode_ci
+
+# Bind only to localhost or private NIS management subnet
+bind-address = 127.0.0.1
+
+# Required for append-only audit_logs triggers under least-privilege app user
+log_bin_trust_function_creators = 1
+
+# InnoDB Durability & Performance
+innodb_flush_log_at_trx_commit = 1
+innodb_file_per_table = 1
+innodb_buffer_pool_size = 1G
+
+# Slow Query Monitoring
+slow_query_log = 1
+slow_query_log_file = /var/log/mysql/nis-pcrms-slow.log
+long_query_time = 1
+log_queries_not_using_indexes = 0
+
+# Disable local infile to reduce file exfiltration surface
+local_infile = 0
