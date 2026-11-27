@@ -32,14 +32,47 @@ class SystemSettingController extends Controller
     {
         abort_unless($request->user()->can('settings.manage'), 403);
 
-        $inputs = $request->input('settings', []);
+        $allSettings = SystemSetting::all();
+        $integerBounds = [
+            'max_login_attempts' => ['min:3', 'max:20'],
+            'lockout_minutes' => ['min:1', 'max:1440'],
+            'password_min_length' => ['min:6', 'max:64'],
+            'password_expiry_days' => ['min:0', 'max:365'],
+            'release_approval_levels' => ['min:1', 'max:5'],
+            'temporary_issue_default_days' => ['min:1', 'max:365'],
+            'backup_retention_days' => ['min:7', 'max:3650'],
+            'rpo_target_hours' => ['min:1', 'max:168'],
+            'rto_target_hours' => ['min:1', 'max:168'],
+        ];
+
+        $rules = ['settings' => ['nullable', 'array']];
+        $attributes = [];
+
+        foreach ($allSettings as $setting) {
+            $field = "settings.{$setting->key}";
+            $attributes[$field] = $setting->label;
+
+            if ($setting->type === 'integer') {
+                $bounds = $integerBounds[$setting->key] ?? ['min:0', 'max:100000'];
+                $rules[$field] = array_merge(['sometimes', 'required', 'integer'], $bounds);
+            } elseif ($setting->type === 'boolean') {
+                $rules[$field] = ['nullable', 'boolean'];
+            } else {
+                $rules[$field] = ['sometimes', 'nullable', 'string', 'max:500'];
+            }
+        }
+
+        $validated = $request->validate($rules, [], $attributes);
+        $inputs = $validated['settings'] ?? [];
         $changes = [];
 
-        foreach (SystemSetting::all() as $setting) {
+        foreach ($allSettings as $setting) {
             if ($setting->type === 'boolean') {
-                $newVal = isset($inputs[$setting->key]) ? '1' : '0';
+                $newVal = ! empty($inputs[$setting->key]) ? '1' : '0';
             } elseif (array_key_exists($setting->key, $inputs)) {
-                $newVal = trim((string) $inputs[$setting->key]);
+                $newVal = $setting->type === 'integer'
+                    ? (string) ((int) $inputs[$setting->key])
+                    : trim((string) $inputs[$setting->key]);
             } else {
                 continue;
             }

@@ -25,6 +25,7 @@ class NotificationService
             actionUrl: $actionUrl,
             metadata: $metadata
         ));
+        $recipient->clearUnreadNotificationsCache();
     }
 
     /**

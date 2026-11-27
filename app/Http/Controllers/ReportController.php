@@ -100,7 +100,14 @@ class ReportController extends Controller
                 $handle = fopen('php://output', 'w');
                 fputcsv($handle, $report['headings']);
                 foreach ($report['rows'] as $row) {
-                    fputcsv($handle, $row);
+                    $safeRow = array_map(static function (mixed $cell): mixed {
+                        if (is_string($cell) && $cell !== '' && preg_match('/^[=+\-@\t\r]/', $cell) === 1) {
+                            return "'".$cell;
+                        }
+
+                        return $cell;
+                    }, $row);
+                    fputcsv($handle, $safeRow);
                 }
                 fclose($handle);
             }, "{$filenameBase}.csv", [
@@ -326,7 +333,7 @@ class ReportController extends Controller
             ->with(['passport', 'initiatingOfficer', 'receivingOfficer', 'approvingOfficer', 'previousLocation', 'newLocation'])
             ->when($dateFrom, fn ($q) => $q->whereDate('transaction_at', '>=', $dateFrom))
             ->when($dateTo, fn ($q) => $q->whereDate('transaction_at', '<=', $dateTo))
-            ->when($officerId, fn ($q) => $q->where('initiating_officer_id', $officerId)->orWhere('receiving_officer_id', $officerId))
+            ->when($officerId, fn ($q) => $q->where(fn ($sub) => $sub->where('initiating_officer_id', $officerId)->orWhere('receiving_officer_id', $officerId)))
             ->latest('transaction_at')
             ->limit(500)
             ->get();

@@ -22,11 +22,19 @@ class EnsureMfaVerified
         }
 
         if ($user->mfa_enabled && ! $request->session()->get('mfa_verified', false)) {
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json(['message' => 'Google Authenticator verification is required.'], 403);
+            }
+
             return redirect()->route('mfa.challenge');
         }
 
         if (! $user->mfa_enabled && $user->requiresMfa()) {
-            return redirect()->route('mfa.setup')->with('warning', 'Multi-factor authentication is mandatory for your role. Please complete MFA enrolment.');
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json(['message' => 'Google Authenticator enrolment is mandatory for all officers.'], 403);
+            }
+
+            return redirect()->route('mfa.setup')->with('warning', 'Google Authenticator enrolment is mandatory for all officers. Please complete MFA setup.');
         }
 
         return $next($request);

@@ -118,7 +118,7 @@
                         </div>
                         <div class="col-12 col-md-3">
                             <label class="form-label">Physical Count Verified <span class="text-danger">*</span></label>
-                            <input type="number" name="verified_count" min="0" class="form-control" required>
+                            <input type="number" name="verified_count" min="0" step="1" inputmode="numeric" data-integer-only class="form-control" required>
                         </div>
                         <div class="col-12 col-md-5">
                             <label class="form-label">Discrepancy Details / Audit Notes</label>
@@ -167,7 +167,7 @@
                                 <div class="col-8"><label class="form-label">Room Name</label><input type="text" name="name" class="form-control" required placeholder="Vault Room C"></div>
                                 <div class="col-6"><label class="form-label">Building</label><input type="text" name="building" class="form-control"></div>
                                 <div class="col-3"><label class="form-label">Floor</label><input type="text" name="floor" class="form-control"></div>
-                                <div class="col-3"><label class="form-label">Capacity</label><input type="number" name="capacity" value="1000" class="form-control" required></div>
+                                <div class="col-3"><label class="form-label">Capacity</label><input type="number" name="capacity" value="1000" min="1" max="100000" step="1" inputmode="numeric" data-integer-only class="form-control" required></div>
                                 <div class="col-12"><label class="form-label">Responsible Custodian</label>
                                     <select name="custodian_id" class="form-select"><option value="">Unassigned</option>@foreach($officers as $o)<option value="{{ $o->id }}">{{ $o->display_identity }}</option>@endforeach</select>
                                 </div>
@@ -184,7 +184,7 @@
                                 </div>
                                 <div class="col-4"><label class="form-label">Code</label><input type="text" name="code" class="form-control nis-mono" required placeholder="CAB-04"></div>
                                 <div class="col-5"><label class="form-label">Name</label><input type="text" name="name" class="form-control" required placeholder="Cabinet 04"></div>
-                                <div class="col-3"><label class="form-label">Capacity</label><input type="number" name="capacity" value="250" class="form-control" required></div>
+                                <div class="col-3"><label class="form-label">Capacity</label><input type="number" name="capacity" value="250" min="1" max="50000" step="1" inputmode="numeric" data-integer-only class="form-control" required></div>
                                 <div class="col-12"><button type="submit" class="btn-nis-primary btn-nis-sm">Add Cabinet</button></div>
                             </form>
                         </x-panel>

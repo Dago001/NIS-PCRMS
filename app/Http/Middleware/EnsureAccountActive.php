@@ -19,7 +19,7 @@ class EnsureAccountActive
             $request->session()->regenerateToken();
 
             return redirect()->route('login')->withErrors([
-                'email' => 'Your officer account is inactive, suspended, or locked. Contact the System Administrator.',
+                'username' => 'Your officer account is inactive, suspended, or locked. Contact the System Administrator.',
             ]);
         }
 

@@ -25,6 +25,7 @@ class NotificationController extends Controller
     {
         $notification = $request->user()->notifications()->where('id', $id)->firstOrFail();
         $notification->markAsRead();
+        $request->user()->clearUnreadNotificationsCache();
 
         $actionUrl = $notification->data['action_url'] ?? null;
         if ($actionUrl && str_starts_with($actionUrl, url('/'))) {
@@ -37,6 +38,7 @@ class NotificationController extends Controller
     public function markAllRead(Request $request): RedirectResponse
     {
         $request->user()->unreadNotifications->markAsRead();
+        $request->user()->clearUnreadNotificationsCache();
 
         return back()->with('success', 'All notifications marked as read.');
     }

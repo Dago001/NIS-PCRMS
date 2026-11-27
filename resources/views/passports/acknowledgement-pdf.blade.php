@@ -15,10 +15,16 @@
     </style>
 </head>
 <body>
+    @php($nisLogoBase64 = file_exists(public_path('images/nis-logo.png')) ? base64_encode(file_get_contents(public_path('images/nis-logo.png'))) : null)
     <div class="header">
         <table style="border:none;margin:0;">
             <tr>
-                <td style="border:none;padding:0;">
+                @if($nisLogoBase64)
+                    <td style="border:none;padding:0 12px 0 0;width:54px;vertical-align:middle;">
+                        <img src="data:image/png;base64,{{ $nisLogoBase64 }}" width="50" height="50" alt="NIS Logo">
+                    </td>
+                @endif
+                <td style="border:none;padding:0;vertical-align:middle;">
                     <div class="title">NIGERIA IMMIGRATION SERVICE — DOCUMENT FRAUD UNIT</div>
                     <div class="subtitle">PASSPORT CUSTODY & RECORDS MANAGEMENT SYSTEM (NIS-PCRMS)</div>
                     <div style="margin-top:6px;font-weight:bold;">OFFICIAL PASSPORT REGISTRATION ACKNOWLEDGEMENT</div>

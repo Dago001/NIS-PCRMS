@@ -17,10 +17,16 @@
     </style>
 </head>
 <body>
+    @php($nisLogoBase64 = file_exists(public_path('images/nis-logo.png')) ? base64_encode(file_get_contents(public_path('images/nis-logo.png'))) : null)
     <div class="hdr">
         <table style="border:none;margin:0;">
             <tr>
-                <td style="border:none;padding:0;">
+                @if($nisLogoBase64)
+                    <td style="border:none;padding:0 12px 0 0;width:54px;vertical-align:middle;">
+                        <img src="data:image/png;base64,{{ $nisLogoBase64 }}" width="50" height="50" alt="NIS Logo">
+                    </td>
+                @endif
+                <td style="border:none;padding:0;vertical-align:middle;">
                     <div class="title">NIGERIA IMMIGRATION SERVICE — DOCUMENT FRAUD UNIT</div>
                     <div style="font-weight:bold;margin-top:3px;">OFFICIAL PASSPORT RELEASE RECEIPT</div>
                     <div style="font-size:10px;color:#5A665D;">Receipt No: {{ $receipt->receipt_number }} | Release Request: {{ $receipt->releaseRequest->request_ref }}</div>

@@ -80,6 +80,22 @@ return new class extends Migration
             } catch (\Throwable $e) {
                 // Restricted DB users without SUPER/log_bin_trust_function_creators enforce append-only via GRANT SELECT, INSERT
             }
+        } elseif (DB::getDriverName() === 'sqlite') {
+            DB::unprepared("
+                CREATE TRIGGER audit_logs_prevent_update
+                BEFORE UPDATE ON audit_logs
+                BEGIN
+                    SELECT RAISE(ABORT, 'Audit log records are immutable and cannot be modified.');
+                END
+            ");
+
+            DB::unprepared("
+                CREATE TRIGGER audit_logs_prevent_delete
+                BEFORE DELETE ON audit_logs
+                BEGIN
+                    SELECT RAISE(ABORT, 'Audit log records are append-only and cannot be deleted.');
+                END
+            ");
         }
 
         Schema::create('document_access_logs', function (Blueprint $table) {
@@ -98,7 +114,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (DB::getDriverName() === 'mysql') {
+        if (in_array(DB::getDriverName(), ['mysql', 'sqlite'], true)) {
             DB::unprepared('DROP TRIGGER IF EXISTS audit_logs_prevent_update');
             DB::unprepared('DROP TRIGGER IF EXISTS audit_logs_prevent_delete');
         }

@@ -11,10 +11,11 @@
 
     @can('users.manage')
         <x-panel title="Provision New Individual Officer Account" icon="user-plus">
-            <form method="POST" action="{{ route('users.store') }}" class="row g-2" data-prevent-double-submit>
+            @php($minLen = $passwordMinLength ?? \App\Support\NisValidation::passwordMinLength())
+            <form method="POST" action="{{ route('users.store') }}" class="row g-2" data-prevent-double-submit data-password-policy data-min-length="{{ $minLen }}">
                 @csrf
                 <div class="col-12 col-md-3"><label class="form-label">Full Name *</label><input type="text" name="name" value="{{ old('name') }}" class="form-control" required></div>
-                <div class="col-6 col-md-2"><label class="form-label">Service Number *</label><input type="text" name="service_number" value="{{ old('service_number') }}" class="form-control nis-mono" required placeholder="NIS/DFU/0020"></div>
+                <div class="col-6 col-md-2"><label class="form-label">NIS Number (5 Digits) *</label><input type="text" name="service_number" value="{{ old('service_number') }}" class="form-control nis-mono" required inputmode="numeric" pattern="[0-9]{5}" minlength="5" maxlength="5" data-digits-only="5" placeholder="10008"></div>
                 <div class="col-6 col-md-3"><label class="form-label">Rank *</label><input type="text" name="rank" value="{{ old('rank', 'Superintendent of Immigration') }}" class="form-control" required></div>
                 <div class="col-12 col-md-4"><label class="form-label">Official Email *</label><input type="email" name="email" value="{{ old('email') }}" class="form-control" required></div>
 
@@ -32,14 +33,20 @@
                     </select>
                 </div>
 
-                <div class="col-12 col-md-4"><label class="form-label">Initial Strong Password (12+ chars) *</label><input type="password" name="password" class="form-control" required></div>
-                <div class="col-12 col-md-4"><label class="form-label">Confirm Password *</label><input type="password" name="password_confirmation" class="form-control" required></div>
+                <div class="col-12 col-md-4">
+                    <label class="form-label">Initial Password ({{ $minLen }}+ chars: letter, number, symbol) *</label>
+                    <input type="password" name="password" class="form-control" required minlength="{{ $minLen }}" data-policy-input>
+                </div>
+                <div class="col-12 col-md-4">
+                    <label class="form-label">Confirm Password *</label>
+                    <input type="password" name="password_confirmation" class="form-control" required minlength="{{ $minLen }}" data-policy-confirm>
+                </div>
                 <div class="col-12 col-md-4 d-flex align-items-end justify-content-between gap-2">
-                    <div class="form-check mb-2">
-                        <input class="form-check-input" type="checkbox" id="must_change_password" name="must_change_password" value="1" checked>
-                        <label class="form-check-label small" for="must_change_password">Require change on login</label>
+                    <div class="small text-muted mb-2">
+                        <i data-lucide="shield-check" style="width:14px;height:14px;color:var(--nis-green);"></i>
+                        First login enforces password change &amp; Google Authenticator.
                     </div>
-                    <button type="submit" class="btn-nis-primary">Create Officer</button>
+                    <button type="submit" class="btn-nis-primary flex-shrink-0">Create Officer</button>
                 </div>
             </form>
         </x-panel>

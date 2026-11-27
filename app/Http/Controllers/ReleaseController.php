@@ -6,6 +6,7 @@ use App\Models\Passport;
 use App\Models\ReleaseReceipt;
 use App\Models\ReleaseRequest;
 use App\Services\ReleaseService;
+use App\Support\NisValidation;
 use Barryvdh\DomPDF\Facade\Pdf;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -26,23 +27,27 @@ class ReleaseController extends Controller
             ->with(['passport.holder', 'requester', 'releaser', 'receipt', 'approvals.approver'])
             ->when($request->input('status'), fn ($q, $s) => $q->where('status', $s))
             ->when($request->input('q'), function ($q, $search) {
-                $q->where('request_ref', 'like', "%{$search}%")
-                    ->orWhere('claimant_full_name', 'like', "%{$search}%")
-                    ->orWhereHas('passport', fn ($pq) => $pq->where('tracking_number', 'like', "%{$search}%"));
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('request_ref', 'like', "%{$search}%")
+                        ->orWhere('claimant_full_name', 'like', "%{$search}%")
+                        ->orWhereHas('passport', fn ($pq) => $pq->where('tracking_number', 'like', "%{$search}%"));
+                });
             })
             ->latest()
             ->paginate(15)
             ->withQueryString();
 
-        $eligiblePassports = Passport::query()
-            ->with(['holder', 'currentStorageLocation'])
-            ->where('is_draft', false)
-            ->where('has_legal_hold', false)
-            ->where('has_investigative_hold', false)
-            ->whereIn('operational_status', ['in_storage', 'under_investigation'])
-            ->latest()
-            ->limit(100)
-            ->get();
+        $eligiblePassports = $request->user()->can('releases.create')
+            ? Passport::query()
+                ->with(['holder', 'currentStorageLocation'])
+                ->where('is_draft', false)
+                ->where('has_legal_hold', false)
+                ->where('has_investigative_hold', false)
+                ->whereIn('operational_status', ['in_storage', 'under_investigation'])
+                ->latest()
+                ->limit(100)
+                ->get()
+            : collect();
 
         return view('releases.index', [
             'releaseRequests' => $requests,
@@ -60,12 +65,12 @@ class ReleaseController extends Controller
             'claimant_relationship' => ['required', 'in:holder,legal_representative,next_of_kin,diplomatic_officer,authorised_agent'],
             'claimant_id_type' => ['required', 'string', 'max:80'],
             'claimant_id_number' => ['required', 'string', 'min:4', 'max:80'],
-            'claimant_phone' => ['nullable', 'string', 'max:40'],
+            'claimant_phone' => NisValidation::phoneRules(required: false),
             'claimant_email' => ['nullable', 'email', 'max:150'],
             'claimant_address' => ['nullable', 'string', 'max:300'],
             'entitlement_basis' => ['required', 'string', 'min:10', 'max:2000'],
             'request_notes' => ['nullable', 'string', 'max:2000'],
-        ]);
+        ], NisValidation::messages());
 
         $passport = Passport::findOrFail($validated['passport_id']);
 

@@ -13,7 +13,11 @@ class ForcePasswordChangeMiddleware
         $user = $request->user();
 
         if ($user && $user->must_change_password && ! $request->routeIs(['password.change', 'password.change.update', 'logout'])) {
-            return redirect()->route('password.change')->with('warning', 'You must change your temporary or expired password before proceeding.');
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json(['message' => 'You must change your initial or temporary password before accessing the API.'], 403);
+            }
+
+            return redirect()->route('password.change')->with('warning', 'You must change your initial or temporary password before proceeding.');
         }
 
         return $next($request);

@@ -43,12 +43,12 @@ class FinalAcceptanceWorkflowTest extends TestCase
         $formation = Formation::where('code', 'NIS-DFU-HQ')->first();
 
         $specs = [
-            'records' => ['Records Officer', 'NIS/TEST/001', 'CSI', 'Folake Test'],
-            'custody' => ['Custody Officer', 'NIS/TEST/002', 'SI', 'Ibrahim Test'],
-            'investigator' => ['Investigating Officer', 'NIS/TEST/003', 'DSI', 'Ngozi Test'],
-            'release' => ['Release Officer', 'NIS/TEST/004', 'ASI', 'Tunde Test'],
-            'commander' => ['Unit Commander', 'NIS/TEST/005', 'ACI', 'Chukwuemeka Test'],
-            'audit' => ['Audit Officer', 'NIS/TEST/006', 'CSI', 'Zainab Test'],
+            'records' => ['Records Officer', '30001', 'CSI', 'Folake Test'],
+            'custody' => ['Custody Officer', '30002', 'SI', 'Ibrahim Test'],
+            'investigator' => ['Investigating Officer', '30003', 'DSI', 'Ngozi Test'],
+            'release' => ['Release Officer', '30004', 'ASI', 'Tunde Test'],
+            'commander' => ['Unit Commander', '30005', 'ACI', 'Chukwuemeka Test'],
+            'audit' => ['Audit Officer', '30006', 'CSI', 'Zainab Test'],
         ];
 
         foreach ($specs as $key => [$role, $svc, $rank, $name]) {

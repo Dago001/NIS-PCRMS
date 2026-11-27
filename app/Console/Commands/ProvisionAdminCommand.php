@@ -5,19 +5,19 @@ namespace App\Console\Commands;
 use App\Models\Formation;
 use App\Models\User;
 use App\Services\AuditService;
+use App\Support\NisValidation;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rules\Password;
 
 class ProvisionAdminCommand extends Command
 {
     protected $signature = 'nis:provision-admin
                             {--name= : Full name of the initial System Administrator}
                             {--email= : Official NIS email address}
-                            {--service-number= : Officer NIS Service Number}
+                            {--service-number= : Officer 5-digit NIS Service Number (0-9)}
                             {--rank=Assistant Comptroller General : Officer rank}
-                            {--password= : Strong password (prompted interactively if omitted)}';
+                            {--password= : Initial password (min 6 chars: letter, number, special char)}';
 
     protected $description = 'Controlled first-time System Administrator provisioning (no default password)';
 
@@ -25,9 +25,9 @@ class ProvisionAdminCommand extends Command
     {
         $name = $this->option('name') ?: $this->ask('Administrator Full Name');
         $email = $this->option('email') ?: $this->ask('Official NIS Email Address');
-        $serviceNumber = $this->option('service-number') ?: $this->ask('NIS Service Number (e.g. NIS/DFU/0001)');
+        $serviceNumber = $this->option('service-number') ?: $this->ask('5-Digit NIS Service Number (e.g. 10001)');
         $rank = (string) $this->option('rank');
-        $password = $this->option('password') ?: $this->secret('Strong Password (min 12 chars, upper, lower, number, symbol)');
+        $password = $this->option('password') ?: $this->secret('Initial Password (min 6 chars: letter, number, special character)');
 
         if (! $this->option('password')) {
             $confirm = $this->secret('Confirm Password');
@@ -40,14 +40,14 @@ class ProvisionAdminCommand extends Command
         $validator = Validator::make([
             'name' => $name,
             'email' => $email,
-            'service_number' => $serviceNumber,
+            'service_number' => trim((string) $serviceNumber),
             'password' => $password,
         ], [
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'unique:users,email'],
-            'service_number' => ['required', 'string', 'max:50', 'unique:users,service_number'],
-            'password' => ['required', Password::min(12)->mixedCase()->numbers()->symbols()],
-        ]);
+            'service_number' => NisValidation::nisNumberRules(required: true, unique: true),
+            'password' => NisValidation::passwordRules(confirmed: false),
+        ], NisValidation::messages());
 
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $err) {
@@ -59,18 +59,18 @@ class ProvisionAdminCommand extends Command
         $formation = Formation::where('code', 'NIS-DFU-HQ')->first() ?? Formation::first();
 
         $admin = User::create([
-            'name' => $name,
-            'service_number' => strtoupper(trim($serviceNumber)),
+            'name' => trim((string) $name),
+            'service_number' => trim((string) $serviceNumber),
             'rank' => $rank,
             'department' => 'Investigation & Compliance',
             'unit' => 'Document Fraud Unit',
             'formation_id' => $formation?->id,
-            'email' => strtolower(trim($email)),
-            'password' => Hash::make($password),
+            'email' => strtolower(trim((string) $email)),
+            'password' => Hash::make((string) $password),
             'account_status' => 'active',
             'email_verified_at' => now(),
             'password_changed_at' => now(),
-            'must_change_password' => false,
+            'must_change_password' => true,
         ]);
 
         $admin->assignRole('System Administrator');
@@ -84,7 +84,7 @@ class ProvisionAdminCommand extends Command
         );
 
         $this->info("System Administrator provisioned successfully: {$admin->display_identity} ({$admin->email})");
-        $this->warn('Remind the administrator to enrol Multi-Factor Authentication (MFA) upon first login.');
+        $this->warn('First-time login requires changing the initial password and enrolling Google Authenticator.');
 
         return self::SUCCESS;
     }

@@ -14,10 +14,13 @@
 
     <x-panel>
         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start gap-3 pb-3 mb-3 border-bottom">
-            <div>
-                <div class="fw-bold" style="font-size:17px;color:var(--nis-green-dark);">NIGERIA IMMIGRATION SERVICE</div>
-                <div class="fw-semibold">DOCUMENT FRAUD UNIT — PASSPORT CUSTODY & RECORDS MANAGEMENT</div>
-                <div class="small text-muted">OFFICIAL PASSPORT INTAKE & REGISTRATION ACKNOWLEDGEMENT</div>
+            <div class="d-flex align-items-center gap-3">
+                <img src="{{ asset('images/nis-logo.png') }}" alt="NIS Logo" class="nis-logo-img nis-logo-md" width="48" height="48">
+                <div>
+                    <div class="fw-bold" style="font-size:17px;color:var(--nis-green-dark);">NIGERIA IMMIGRATION SERVICE</div>
+                    <div class="fw-semibold">DOCUMENT FRAUD UNIT — PASSPORT CUSTODY & RECORDS MANAGEMENT</div>
+                    <div class="small text-muted">OFFICIAL PASSPORT INTAKE & REGISTRATION ACKNOWLEDGEMENT</div>
+                </div>
             </div>
             <div class="text-sm-end">
                 <img src="data:image/svg+xml;base64,{{ $qrSvgBase64 }}" alt="Opaque QR Tracking Tag" style="width:96px;height:96px;border:1px solid var(--nis-border);padding:4px;">

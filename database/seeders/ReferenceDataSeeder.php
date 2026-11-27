@@ -167,7 +167,7 @@ class ReferenceDataSeeder extends Seeder
         $settings = [
             ['max_login_attempts', 'security', 'Maximum Failed Login Attempts', '5', 'integer', 'Account locks temporarily after this many consecutive failed login attempts.'],
             ['lockout_minutes', 'security', 'Account Lockout Duration (Minutes)', '15', 'integer', 'Duration an officer account stays locked after exceeding failed login attempts.'],
-            ['password_min_length', 'security', 'Minimum Password Length', '12', 'integer', 'Minimum character length enforced for all officer passwords.'],
+            ['password_min_length', 'security', 'Minimum Password Length', '6', 'integer', 'Minimum character length enforced for all officer passwords (requires letter, number, and special character).'],
             ['password_expiry_days', 'security', 'Password Rotation Policy (Days)', '90', 'integer', 'Recommended interval for officer password rotation.'],
             ['enforce_separation_of_duties', 'workflows', 'Enforce Separation of Duties', '1', 'boolean', 'Prevent officers from approving release or external transfer requests they initiated.'],
             ['release_approval_levels', 'workflows', 'Release Approval Levels Required', '1', 'integer', 'Number of distinct authorised supervisor approvals required before passport release.'],

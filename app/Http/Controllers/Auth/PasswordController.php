@@ -5,35 +5,42 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\AuditService;
+use App\Support\NisValidation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class PasswordController extends Controller
 {
     public function __construct(private readonly AuditService $audit) {}
 
-    public function showChangeForm(): View
+    public function showChangeForm(Request $request): View
     {
-        return view('auth.change-password');
+        /** @var User $user */
+        $user = $request->user();
+
+        return view('auth.change-password', [
+            'isForcedOnboarding' => (bool) $user->must_change_password,
+            'needsMfaSetup' => ! $user->mfa_enabled && $user->requiresMfa(),
+            'passwordMinLength' => NisValidation::passwordMinLength(),
+        ]);
     }
 
     public function updatePassword(Request $request): RedirectResponse
     {
-        $minLength = max(12, (int) config('nis.security.password_min_length', 12));
-
         $validated = $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'confirmed', 'different:current_password', Password::min($minLength)->mixedCase()->numbers()->symbols()],
-        ]);
+            'password' => NisValidation::passwordRules(confirmed: true, differentFromCurrent: true),
+        ], NisValidation::messages());
 
         /** @var User $user */
         $user = $request->user();
+        $wasFirstTime = (bool) $user->must_change_password;
+
         $user->update([
             'password' => Hash::make($validated['password']),
             'password_changed_at' => now(),
@@ -52,7 +59,21 @@ class PasswordController extends Controller
             actor: $user
         );
 
-        return redirect()->route('dashboard')->with('success', 'Your password has been updated securely and other sessions were invalidated.');
+        // First-time onboarding Step 2: mandatory Google Authenticator enrolment
+        if (! $user->mfa_enabled && $user->requiresMfa()) {
+            return redirect()->route('mfa.setup')
+                ->with('success', 'Step 1 complete: password updated. Now complete Step 2 by linking Google Authenticator.');
+        }
+
+        // Returning user whose MFA challenge is still pending
+        if ($user->mfa_enabled && ! $request->session()->get('mfa_verified', false)) {
+            return redirect()->route('mfa.challenge')
+                ->with('success', 'Password updated. Enter your 6-digit Google Authenticator code to continue.');
+        }
+
+        return redirect()->route('dashboard')->with('success', $wasFirstTime
+            ? 'Your password has been set securely. Welcome to NIS-PCRMS.'
+            : 'Your password has been updated securely and other sessions were invalidated.');
     }
 
     public function showForgotForm(): View
@@ -63,16 +84,16 @@ class PasswordController extends Controller
     public function sendResetToken(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'email' => ['required', 'email'],
-        ]);
+            'username' => NisValidation::nisNumberRules(required: true),
+        ], NisValidation::messages());
 
-        $email = strtolower(trim($validated['email']));
-        $user = User::where('email', $email)->where('account_status', 'active')->first();
+        $nisNumber = trim($validated['username']);
+        $user = User::where('service_number', $nisNumber)->where('account_status', 'active')->first();
 
         if ($user) {
             $token = Str::random(64);
             DB::table('password_reset_tokens')->updateOrInsert(
-                ['email' => $email],
+                ['email' => strtolower($user->email)],
                 ['token' => Hash::make($token), 'created_at' => now()]
             );
 
@@ -86,37 +107,38 @@ class PasswordController extends Controller
         }
 
         // Uniform response to prevent account enumeration
-        return back()->with('status', 'If a matching active NIS officer email exists, a secure expiring reset instruction has been issued.');
+        return back()->with('status', 'If a matching active 5-digit NIS service number exists, a secure expiring reset instruction has been issued to the officer\'s registered email.');
     }
 
     public function showResetForm(Request $request, string $token): View
     {
         return view('auth.reset-password', [
             'token' => $token,
-            'email' => $request->query('email', ''),
+            'username' => $request->query('username', ''),
+            'passwordMinLength' => NisValidation::passwordMinLength(),
         ]);
     }
 
     public function resetPassword(Request $request): RedirectResponse
     {
-        $minLength = max(12, (int) config('nis.security.password_min_length', 12));
-
         $validated = $request->validate([
             'token' => ['required', 'string'],
-            'email' => ['required', 'email'],
-            'password' => ['required', 'confirmed', Password::min($minLength)->mixedCase()->numbers()->symbols()],
-        ]);
+            'username' => NisValidation::nisNumberRules(required: true),
+            'password' => NisValidation::passwordRules(confirmed: true),
+        ], NisValidation::messages());
 
-        $email = strtolower(trim($validated['email']));
+        $nisNumber = trim($validated['username']);
+        $user = User::where('service_number', $nisNumber)->first();
+
+        if (! $user) {
+            return back()->withErrors(['username' => 'This password reset token is invalid or has expired.'])->onlyInput('username');
+        }
+
+        $email = strtolower($user->email);
         $record = DB::table('password_reset_tokens')->where('email', $email)->first();
 
         if (! $record || ! Hash::check($validated['token'], $record->token) || now()->diffInMinutes($record->created_at) > 30) {
-            return back()->withErrors(['email' => 'This password reset token is invalid or has expired.']);
-        }
-
-        $user = User::where('email', $email)->first();
-        if (! $user) {
-            return back()->withErrors(['email' => 'Unable to reset password for this account.']);
+            return back()->withErrors(['username' => 'This password reset token is invalid or has expired.'])->onlyInput('username');
         }
 
         $user->update([
@@ -137,6 +159,6 @@ class PasswordController extends Controller
             actor: $user
         );
 
-        return redirect()->route('login')->with('status', 'Password has been reset successfully. Sign in with your new password.');
+        return redirect()->route('login')->with('status', 'Password has been reset successfully. Sign in with your 5-digit NIS number and new password.');
     }
 }

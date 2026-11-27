@@ -197,6 +197,7 @@ class PassportController extends Controller
     {
         abort_unless($request->user()->can('passports.create'), 403);
 
+        $maxKb = (int) config('nis.documents.max_upload_kb', 10240);
         $validated = $request->validate([
             'surname' => ['required', 'string', 'max:120'],
             'other_names' => ['required', 'string', 'max:160'],
@@ -204,8 +205,12 @@ class PassportController extends Controller
             'sex' => ['required', 'in:M,F,X'],
             'nationality_country_id' => ['required', 'integer', 'exists:countries,id'],
             'place_of_birth' => ['nullable', 'string', 'max:150'],
-            'date_of_issue' => ['nullable', 'date'],
-            'expiry_date' => ['nullable', 'date'],
+            'date_of_issue' => ['nullable', 'date', 'before_or_equal:today'],
+            'expiry_date' => array_filter([
+                'nullable',
+                'date',
+                $request->filled('date_of_issue') ? 'after:date_of_issue' : null,
+            ]),
             'place_of_issue' => ['nullable', 'string', 'max:150'],
             'issuing_authority' => ['nullable', 'string', 'max:180'],
             'recovery_category_id' => ['required', 'integer', 'exists:recovery_categories,id'],
@@ -213,7 +218,7 @@ class PassportController extends Controller
             'state_province' => ['nullable', 'string', 'max:120'],
             'city' => ['nullable', 'string', 'max:120'],
             'specific_location' => ['nullable', 'string', 'max:255'],
-            'date_of_recovery' => ['nullable', 'date'],
+            'date_of_recovery' => ['nullable', 'date', 'before_or_equal:today'],
             'circumstances' => ['nullable', 'string', 'max:4000'],
             'reason_for_seizure' => ['nullable', 'string', 'max:2000'],
             'recovering_authority' => ['nullable', 'string', 'max:180'],
@@ -225,9 +230,11 @@ class PassportController extends Controller
             'diplomatic_mission_id' => ['nullable', 'integer', 'exists:diplomatic_missions,id'],
             'correspondence_reference' => ['nullable', 'string', 'max:120'],
             'narrative' => ['nullable', 'string', 'max:8000'],
-            'passport_condition' => ['required', 'string', 'max:50'],
+            'passport_condition' => ['required', 'in:Intact,Damaged,Mutilated,Altered/Forged,Water Damaged,Pages Missing,Expired'],
             'handover_reference' => ['nullable', 'string', 'max:120'],
             'accompanying_documents_summary' => ['nullable', 'string', 'max:2000'],
+            'supporting_documents' => ['nullable', 'array', 'max:10'],
+            'supporting_documents.*' => ['file', 'mimes:pdf,jpg,jpeg,png', "max:{$maxKb}"],
         ]);
 
         try {
@@ -307,13 +314,18 @@ class PassportController extends Controller
         $qrResolveUrl = route('qr.resolve', ['token' => $passport->qr_token]);
         $qrSvg = (string) QrCode::format('svg')->size(150)->margin(1)->generate($qrResolveUrl);
 
-        $availableRooms = StorageRoom::query()
-            ->with(['cabinets.shelves.boxes.envelopes' => function ($q) {
-                $q->where('is_active', true)->whereDoesntHave('activeLocation');
-            }])
-            ->where('is_active', true)
-            ->orderBy('code')
-            ->get();
+        $canAssignStorage = $request->user()->can('storage.assign') || $request->user()->can('custody.return');
+        $canInitiateCustody = $request->user()->can('custody.initiate');
+
+        $availableRooms = $canAssignStorage
+            ? StorageRoom::query()
+                ->with(['cabinets.shelves.boxes.envelopes' => function ($q) {
+                    $q->where('is_active', true)->whereDoesntHave('activeLocation');
+                }])
+                ->where('is_active', true)
+                ->orderBy('code')
+                ->get()
+            : collect();
 
         return view('passports.show', [
             'passport' => $passport,
@@ -321,10 +333,10 @@ class PassportController extends Controller
             'qrSvg' => $qrSvg,
             'documentTypes' => DocumentType::options(),
             'availableRooms' => $availableRooms,
-            'officers' => \App\Models\User::where('account_status', 'active')->orderBy('name')->get(),
-            'formations' => Formation::where('is_active', true)->orderBy('name')->get(),
-            'foreignAgencies' => ForeignAgency::where('is_active', true)->orderBy('name')->get(),
-            'diplomaticMissions' => DiplomaticMission::where('is_active', true)->orderBy('name')->get(),
+            'officers' => $canInitiateCustody ? \App\Models\User::where('account_status', 'active')->select(['id', 'name', 'rank', 'service_number'])->orderBy('name')->get() : collect(),
+            'formations' => $canInitiateCustody ? Formation::where('is_active', true)->select(['id', 'name', 'code'])->orderBy('name')->get() : collect(),
+            'foreignAgencies' => $canInitiateCustody ? ForeignAgency::where('is_active', true)->select(['id', 'name', 'code'])->orderBy('name')->get() : collect(),
+            'diplomaticMissions' => $canInitiateCustody ? DiplomaticMission::where('is_active', true)->select(['id', 'name', 'code'])->orderBy('name')->get() : collect(),
         ]);
     }
 
@@ -333,8 +345,9 @@ class PassportController extends Controller
         abort_unless($request->user()->can('documents.upload'), 403);
 
         $maxKb = (int) config('nis.documents.max_upload_kb', 10240);
+        $validDocTypes = array_keys(DocumentType::options());
         $validated = $request->validate([
-            'document_type' => ['required', 'string'],
+            'document_type' => ['required', 'string', 'in:'.implode(',', $validDocTypes)],
             'title' => ['required', 'string', 'max:180'],
             'document_file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', "max:{$maxKb}"],
         ]);

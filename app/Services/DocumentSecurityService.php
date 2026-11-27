@@ -316,8 +316,10 @@ class DocumentSecurityService
             return 'skipped';
         }
 
-        $cmd = escapeshellcmd($binary).' --no-summary '.escapeshellarg($realPath);
-        exec($cmd, $output, $exitCode);
+        $process = new \Symfony\Component\Process\Process([$binary, '--no-summary', $realPath]);
+        $process->setTimeout(30);
+        $process->run();
+        $exitCode = $process->getExitCode();
 
         if ($exitCode === 1) {
             throw new RuntimeException('Security scan detected potential malware in uploaded file. Upload rejected.');

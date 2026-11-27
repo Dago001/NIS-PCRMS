@@ -47,8 +47,8 @@
                     <input type="text" name="claimant_id_number" value="{{ old('claimant_id_number') }}" class="form-control nis-mono" required>
                 </div>
                 <div class="col-12 col-md-4">
-                    <label class="form-label">Claimant Phone (Encrypted)</label>
-                    <input type="text" name="claimant_phone" value="{{ old('claimant_phone') }}" class="form-control">
+                    <label class="form-label">Claimant Phone (Encrypted, Digits Only)</label>
+                    <input type="tel" name="claimant_phone" value="{{ old('claimant_phone') }}" class="form-control nis-mono" inputmode="tel" pattern="\+?[0-9]{7,15}" maxlength="16" data-phone-only placeholder="e.g. +2348000001234">
                 </div>
                 <div class="col-12 col-md-9">
                     <label class="form-label">Entitlement Basis & Justification <span class="text-danger">*</span></label>

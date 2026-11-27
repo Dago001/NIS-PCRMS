@@ -2,7 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\DocumentType;
+use App\Support\NisValidation;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StorePassportRequest extends FormRequest
 {
@@ -14,6 +17,7 @@ class StorePassportRequest extends FormRequest
     public function rules(): array
     {
         $maxKb = (int) config('nis.documents.max_upload_kb', 10240);
+        $validDocTypes = array_keys(DocumentType::options());
 
         return [
             // Section A: Passport Identification
@@ -27,10 +31,14 @@ class StorePassportRequest extends FormRequest
             'sex' => ['required', 'in:M,F,X'],
             'place_of_birth' => ['nullable', 'string', 'max:150'],
             'date_of_issue' => ['nullable', 'date', 'before_or_equal:today'],
-            'expiry_date' => ['nullable', 'date'],
+            'expiry_date' => array_filter([
+                'nullable',
+                'date',
+                $this->filled('date_of_issue') ? 'after:date_of_issue' : null,
+            ]),
             'place_of_issue' => ['nullable', 'string', 'max:150'],
             'issuing_authority' => ['nullable', 'string', 'max:180'],
-            'holder_phone' => ['nullable', 'string', 'max:40'],
+            'holder_phone' => NisValidation::phoneRules(required: false),
             'holder_email' => ['nullable', 'email', 'max:150'],
             'holder_address' => ['nullable', 'string', 'max:300'],
 
@@ -65,7 +73,7 @@ class StorePassportRequest extends FormRequest
             'transmitting_formation_id' => ['nullable', 'integer', 'exists:formations,id'],
             'handing_over_officer_name' => ['nullable', 'string', 'max:140'],
             'handing_over_officer_rank' => ['nullable', 'string', 'max:80'],
-            'handing_over_officer_service_no' => ['nullable', 'string', 'max:50'],
+            'handing_over_officer_service_no' => NisValidation::nisNumberRules(required: false),
             'handover_reference' => ['nullable', 'string', 'max:120'],
             'passport_condition' => ['required', 'in:Intact,Damaged,Mutilated,Altered/Forged,Water Damaged,Pages Missing,Expired'],
             'accompanying_documents_summary' => ['nullable', 'string', 'max:2000'],
@@ -76,13 +84,20 @@ class StorePassportRequest extends FormRequest
             'cover_scan' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', "max:{$maxKb}"],
             'supporting_documents' => ['nullable', 'array', 'max:10'],
             'supporting_documents.*' => ['file', 'mimes:pdf,jpg,jpeg,png', "max:{$maxKb}"],
-            'supporting_document_types' => ['nullable', 'array'],
-            'supporting_document_titles' => ['nullable', 'array'],
+            'supporting_document_types' => ['nullable', 'array', 'max:10'],
+            'supporting_document_types.*' => ['nullable', 'string', Rule::in($validDocTypes)],
+            'supporting_document_titles' => ['nullable', 'array', 'max:10'],
+            'supporting_document_titles.*' => ['nullable', 'string', 'max:180'],
 
             // Duplicate Exception & Draft Action
             'duplicate_exception_approved' => ['nullable', 'boolean'],
             'duplicate_exception_reason' => ['nullable', 'required_if:duplicate_exception_approved,1', 'string', 'max:1000'],
             'save_mode' => ['nullable', 'in:submit,draft'],
         ];
+    }
+
+    public function messages(): array
+    {
+        return NisValidation::messages();
     }
 }

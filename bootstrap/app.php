@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Middleware\CompressResponseMiddleware;
 use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\EnsureMfaVerified;
 use App\Http\Middleware\ForcePasswordChangeMiddleware;
 use App\Http\Middleware\SecurityHeadersMiddleware;
+use App\Http\Middleware\ThreatProtectionMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -21,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SecurityHeadersMiddleware::class);
+        $middleware->append(ThreatProtectionMiddleware::class);
+        $middleware->append(CompressResponseMiddleware::class);
 
         $middleware->alias([
             'role' => RoleMiddleware::class,

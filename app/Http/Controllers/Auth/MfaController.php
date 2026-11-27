@@ -7,6 +7,7 @@ use App\Models\LoginHistory;
 use App\Models\User;
 use App\Services\AuditService;
 use App\Services\TotpService;
+use App\Support\NisValidation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -19,33 +20,43 @@ class MfaController extends Controller
         private readonly AuditService $audit
     ) {}
 
-    public function showSetup(Request $request): View
+    public function showSetup(Request $request): View|RedirectResponse
     {
         /** @var User $user */
         $user = $request->user();
+
+        // First-time officers must complete Step 1 (Password Change) before Google Authenticator enrolment
+        if ($user->must_change_password) {
+            return redirect()->route('password.change')
+                ->with('warning', 'Please change your initial password first before setting up Google Authenticator.');
+        }
+
         $secret = $request->session()->get('mfa_pending_secret') ?? $this->totp->generateSecret();
         $request->session()->put('mfa_pending_secret', $secret);
 
         $uri = $this->totp->getProvisioningUri('NIS-PCRMS', $user->service_number, $secret);
         $qrSvg = (string) QrCode::format('svg')->size(200)->margin(1)->generate($uri);
 
+        $isOnboarding = ! $user->mfa_enabled && $user->requiresMfa();
+
         return view('auth.mfa-setup', [
             'user' => $user,
             'secret' => $secret,
             'qrSvg' => $qrSvg,
             'recoveryCodes' => $request->session()->get('mfa_new_recovery_codes'),
+            'isOnboarding' => $isOnboarding,
         ]);
     }
 
     public function enable(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'code' => ['required', 'string', 'size:6'],
-        ]);
+            'code' => NisValidation::totpCodeRules(),
+        ], NisValidation::messages());
 
         $secret = $request->session()->get('mfa_pending_secret');
         if (! $secret || ! $this->totp->verifyCode($secret, $validated['code'])) {
-            return back()->withErrors(['code' => 'The 6-digit authenticator verification code is invalid.']);
+            return back()->withErrors(['code' => 'The 6-digit Google Authenticator verification code is invalid.']);
         }
 
         /** @var User $user */
@@ -66,12 +77,12 @@ class MfaController extends Controller
         $this->audit->log(
             category: 'auth',
             action: 'mfa_enabled',
-            description: "Officer {$user->display_identity} enrolled and verified TOTP Multi-Factor Authentication.",
+            description: "Officer {$user->display_identity} enrolled and verified Google Authenticator (TOTP MFA).",
             auditable: $user,
             actor: $user
         );
 
-        return redirect()->route('mfa.setup')->with('success', 'Multi-Factor Authentication is now active. Store your one-time recovery codes securely.');
+        return redirect()->route('mfa.setup')->with('success', 'Google Authenticator is now active. Save your one-time recovery codes securely, then continue to the Dashboard.');
     }
 
     public function disable(Request $request): RedirectResponse
@@ -83,8 +94,8 @@ class MfaController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        if ($user->requiresMfa() && config('nis.security.enforce_mfa')) {
-            return back()->withErrors(['current_password' => 'MFA is mandatory for your role and cannot be disabled.']);
+        if ($user->requiresMfa() && config('nis.security.enforce_mfa', true)) {
+            return back()->withErrors(['current_password' => 'Google Authenticator is mandatory for all NIS officers and cannot be disabled.']);
         }
 
         $user->update([
@@ -97,12 +108,12 @@ class MfaController extends Controller
         $this->audit->log(
             category: 'auth',
             action: 'mfa_disabled',
-            description: "Officer {$user->display_identity} disabled TOTP Multi-Factor Authentication.",
+            description: "Officer {$user->display_identity} disabled Google Authenticator (TOTP MFA).",
             auditable: $user,
             actor: $user
         );
 
-        return redirect()->route('mfa.setup')->with('status', 'Multi-Factor Authentication has been disabled.');
+        return redirect()->route('mfa.setup')->with('status', 'Google Authenticator has been disabled.');
     }
 
     public function showChallenge(): View
@@ -113,8 +124,8 @@ class MfaController extends Controller
     public function verify(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'code' => ['required', 'string', 'max:20'],
-        ]);
+            'code' => NisValidation::mfaChallengeRules(),
+        ], NisValidation::messages());
 
         /** @var User $user */
         $user = $request->user();
@@ -136,19 +147,19 @@ class MfaController extends Controller
                 'ip_address' => $request->ip(),
                 'user_agent' => mb_substr((string) $request->userAgent(), 0, 500),
                 'status' => 'mfa_failed',
-                'failure_reason' => 'Invalid TOTP / recovery code',
+                'failure_reason' => 'Invalid Google Authenticator / recovery code',
                 'occurred_at' => now(),
             ]);
 
             $this->audit->log(
                 category: 'auth',
                 action: 'mfa_failed',
-                description: "Failed MFA challenge attempt for officer {$user->display_identity}.",
+                description: "Failed Google Authenticator challenge attempt for officer {$user->display_identity}.",
                 auditable: $user,
                 actor: $user
             );
 
-            return back()->withErrors(['code' => 'Invalid authentication or recovery code.']);
+            return back()->withErrors(['code' => 'Invalid Google Authenticator or recovery code.']);
         }
 
         $request->session()->put('mfa_verified', true);
@@ -157,10 +168,15 @@ class MfaController extends Controller
         $this->audit->log(
             category: 'auth',
             action: 'mfa_verified',
-            description: "Officer {$user->display_identity} passed MFA verification.",
+            description: "Officer {$user->display_identity} passed Google Authenticator verification.",
             auditable: $user,
             actor: $user
         );
+
+        if ($user->must_change_password) {
+            return redirect()->route('password.change')
+                ->with('warning', 'You must change your temporary password before proceeding.');
+        }
 
         return redirect()->intended(route('dashboard'));
     }

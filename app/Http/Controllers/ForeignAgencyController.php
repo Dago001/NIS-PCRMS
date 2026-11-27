@@ -6,6 +6,7 @@ use App\Models\Country;
 use App\Models\DiplomaticMission;
 use App\Models\ForeignAgency;
 use App\Services\AuditService;
+use App\Support\NisValidation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -21,8 +22,8 @@ class ForeignAgencyController extends Controller
         $agencies = ForeignAgency::query()
             ->with('country')
             ->withCount('recoveryRecords')
-            ->when($request->input('q'), fn ($q, $s) => $q->where('name', 'like', "%{$s}%")->orWhere('code', 'like', "%{$s}%"))
-            ->when($request->input('country_id'), fn ($q, $c) => $q->where('country_id', $c))
+            ->when($request->input('q'), fn ($q, $s) => $q->where(fn ($sub) => $sub->where('name', 'like', "%{$s}%")->orWhere('code', 'like', "%{$s}%")))
+            ->when($request->integer('country_id') ?: null, fn ($q, $c) => $q->where('country_id', $c))
             ->orderBy('name')
             ->paginate(15)
             ->withQueryString();
@@ -52,9 +53,9 @@ class ForeignAgencyController extends Controller
             'city' => ['nullable', 'string', 'max:100'],
             'contact_person' => ['nullable', 'string', 'max:120'],
             'contact_email' => ['nullable', 'email', 'max:150'],
-            'contact_phone' => ['nullable', 'string', 'max:50'],
+            'contact_phone' => NisValidation::phoneRules(required: false),
             'notes' => ['nullable', 'string', 'max:2000'],
-        ]);
+        ], NisValidation::messages());
 
         $agency = ForeignAgency::create([
             'code' => strtoupper(trim($validated['code'])),
@@ -86,8 +87,8 @@ class ForeignAgencyController extends Controller
             'city' => ['required', 'string', 'max:100'],
             'address' => ['nullable', 'string', 'max:255'],
             'contact_email' => ['nullable', 'email', 'max:150'],
-            'contact_phone' => ['nullable', 'string', 'max:50'],
-        ]);
+            'contact_phone' => NisValidation::phoneRules(required: false),
+        ], NisValidation::messages());
 
         $mission = DiplomaticMission::create(array_merge($validated, [
             'code' => strtoupper(trim($validated['code'])),

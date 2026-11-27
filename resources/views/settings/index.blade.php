@@ -25,7 +25,11 @@
                                     <label class="form-check-label small" for="setting_{{ $setting->key }}">{{ $setting->description }}</label>
                                 </div>
                             @else
-                                <input type="{{ $setting->type === 'integer' ? 'number' : 'text' }}" name="settings[{{ $setting->key }}]" value="{{ $setting->value }}" class="form-control">
+                                @if($setting->type === 'integer')
+                                    <input type="number" name="settings[{{ $setting->key }}]" value="{{ old('settings.'.$setting->key, $setting->value) }}" class="form-control" step="1" min="0" inputmode="numeric" data-integer-only required>
+                                @else
+                                    <input type="text" name="settings[{{ $setting->key }}]" value="{{ old('settings.'.$setting->key, $setting->value) }}" class="form-control">
+                                @endif
                                 <div class="form-text">{{ $setting->description }}</div>
                             @endif
                         </div>

@@ -21,7 +21,7 @@ class AuditLogController extends Controller
         $logs = AuditLog::query()
             ->when($request->input('category'), fn ($q, $c) => $q->where('category', $c))
             ->when($request->input('action'), fn ($q, $a) => $q->where('action', 'like', "%{$a}%"))
-            ->when($request->input('actor'), fn ($q, $actor) => $q->where('actor_service_number', 'like', "%{$actor}%")->orWhere('actor_name', 'like', "%{$actor}%"))
+            ->when($request->input('actor'), fn ($q, $actor) => $q->where(fn ($sub) => $sub->where('actor_service_number', 'like', "%{$actor}%")->orWhere('actor_name', 'like', "%{$actor}%")))
             ->when($request->input('date_from'), fn ($q, $d) => $q->whereDate('occurred_at', '>=', $d))
             ->when($request->input('date_to'), fn ($q, $d) => $q->whereDate('occurred_at', '<=', $d))
             ->when($request->input('q'), fn ($q, $s) => $q->where('description', 'like', "%{$s}%"))
@@ -45,7 +45,7 @@ class AuditLogController extends Controller
             'logs' => $logs,
             'loginHistories' => $loginHistories,
             'docAccessLogs' => $docAccessLogs,
-            'categories' => ['auth', 'passport', 'storage', 'custody', 'investigation', 'release', 'document', 'report', 'user', 'system'],
+            'categories' => ['auth', 'security', 'passport', 'storage', 'custody', 'investigation', 'release', 'document', 'report', 'user', 'system'],
             'chainResult' => $request->session()->get('audit_chain_result'),
         ]);
     }

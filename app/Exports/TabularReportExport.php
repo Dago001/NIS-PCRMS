@@ -22,7 +22,15 @@ class TabularReportExport implements FromCollection, ShouldAutoSize, WithHeading
 
     public function collection(): Collection
     {
-        return collect($this->rows);
+        return collect($this->rows)->map(function (array $row): array {
+            return array_map(static function (mixed $cell): mixed {
+                if (is_string($cell) && $cell !== '' && preg_match('/^[=+\-@\t\r]/', $cell) === 1) {
+                    return "'".$cell;
+                }
+
+                return $cell;
+            }, $row);
+        });
     }
 
     public function headings(): array

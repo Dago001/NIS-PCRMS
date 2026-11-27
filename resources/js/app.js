@@ -1,13 +1,164 @@
-import * as bootstrap from 'bootstrap';
-import { createIcons, icons } from 'lucide';
+import Dropdown from 'bootstrap/js/dist/dropdown';
+import Tab from 'bootstrap/js/dist/tab';
+import Collapse from 'bootstrap/js/dist/collapse';
+import Modal from 'bootstrap/js/dist/modal';
+import Alert from 'bootstrap/js/dist/alert';
+import {
+    createIcons,
+    AlertOctagon,
+    AlertTriangle,
+    Archive,
+    ArrowLeftRight,
+    ArrowRightCircle,
+    BarChart3,
+    Bell,
+    BellOff,
+    BookOpen,
+    Camera,
+    CheckCircle,
+    CheckCircle2,
+    CheckSquare,
+    ClipboardCheck,
+    ClipboardList,
+    Clock,
+    ClockAlert,
+    Download,
+    Eye,
+    EyeOff,
+    FileCheck,
+    FileCheck2,
+    FileLock2,
+    FilePlus2,
+    FileSpreadsheet,
+    FileText,
+    Filter,
+    FolderPlus,
+    Globe,
+    Globe2,
+    History,
+    IdCard,
+    Inbox,
+    Info,
+    KeyRound,
+    Landmark,
+    LayoutDashboard,
+    List,
+    ListChecks,
+    Lock,
+    LogOut,
+    MapPin,
+    Menu,
+    Paperclip,
+    PieChart,
+    Plus,
+    PlusCircle,
+    PlusSquare,
+    QrCode,
+    Save,
+    Search,
+    Send,
+    Settings,
+    ShieldAlert,
+    ShieldCheck,
+    SlidersHorizontal,
+    Square,
+    Trash2,
+    TrendingUp,
+    Upload,
+    UserCheck,
+    UserPlus,
+    Users,
+    X,
+} from 'lucide';
 
-window.bootstrap = bootstrap;
+// Expose only needed Bootstrap modules (keeps bundle tiny for slow networks)
+window.bootstrap = { Dropdown, Tab, Collapse, Modal, Alert };
+
+const USED_ICONS = {
+    AlertOctagon,
+    AlertTriangle,
+    Archive,
+    ArrowLeftRight,
+    ArrowRightCircle,
+    BarChart3,
+    Bell,
+    BellOff,
+    BookOpen,
+    Camera,
+    CheckCircle,
+    CheckCircle2,
+    CheckSquare,
+    ClipboardCheck,
+    ClipboardList,
+    Clock,
+    ClockAlert,
+    Download,
+    Eye,
+    EyeOff,
+    FileCheck,
+    FileCheck2,
+    FileLock2,
+    FilePlus2,
+    FileSpreadsheet,
+    FileText,
+    Filter,
+    FolderPlus,
+    Globe,
+    Globe2,
+    History,
+    IdCard,
+    Inbox,
+    Info,
+    KeyRound,
+    Landmark,
+    LayoutDashboard,
+    List,
+    ListChecks,
+    Lock,
+    LogOut,
+    MapPin,
+    Menu,
+    Paperclip,
+    PieChart,
+    Plus,
+    PlusCircle,
+    PlusSquare,
+    QrCode,
+    Save,
+    Search,
+    Send,
+    Settings,
+    ShieldAlert,
+    ShieldCheck,
+    SlidersHorizontal,
+    Square,
+    Trash2,
+    TrendingUp,
+    Upload,
+    UserCheck,
+    UserPlus,
+    Users,
+    X,
+};
+
+const renderIcons = () => createIcons({ icons: USED_ICONS });
+
+const ALLOWED_CONTROL_KEYS = new Set([
+    'Backspace', 'Delete', 'Tab', 'Escape', 'Enter',
+    'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End',
+]);
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Render all Lucide icons cleanly
-    createIcons({ icons });
+    renderIcons();
 
-    // Mobile Navigation Drawer Controls
+    // Register static-asset Service Worker for instant loads across slow/mobile networks
+    if ('serviceWorker' in navigator && window.isSecureContext) {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+    }
+
+    // ------------------------------------------------------------------
+    // Mobile App Navigation Drawer + Swipe-to-Close Gesture
+    // ------------------------------------------------------------------
     const sidebar = document.getElementById('nisSidebar');
     const backdrop = document.getElementById('nisSidebarBackdrop');
     const toggleBtn = document.getElementById('nisMenuToggle');
@@ -39,28 +190,295 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    document.querySelectorAll('[data-open-sidebar]').forEach((btn) => {
+        btn.addEventListener('click', openSidebar);
+    });
+
     if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
     if (backdrop) backdrop.addEventListener('click', closeSidebar);
 
-    // Auto-close mobile drawer after selecting a navigation item
     if (sidebar) {
         sidebar.querySelectorAll('a.nis-nav-link').forEach((link) => {
             link.addEventListener('click', () => {
-                if (window.innerWidth < 992) {
-                    closeSidebar();
-                }
+                if (window.innerWidth < 992) closeSidebar();
             });
+        });
+
+        // Native mobile swipe-left to dismiss drawer
+        let touchStartX = null;
+        sidebar.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0]?.clientX ?? null;
+        }, { passive: true });
+        sidebar.addEventListener('touchend', (e) => {
+            if (touchStartX === null) return;
+            const deltaX = (e.changedTouches[0]?.clientX ?? touchStartX) - touchStartX;
+            if (deltaX < -60) closeSidebar();
+            touchStartX = null;
+        }, { passive: true });
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeSidebar();
+    });
+
+    // ------------------------------------------------------------------
+    // Animated Multi-Image Showcase (Login, MFA & Change Password pages)
+    // ------------------------------------------------------------------
+    document.querySelectorAll('[data-nis-showcase]').forEach((showcase) => {
+        const slides = Array.from(showcase.querySelectorAll('[data-slide-index]'));
+        const dots = Array.from(showcase.querySelectorAll('[data-showcase-dot]'));
+        const thumbs = Array.from(showcase.querySelectorAll('[data-showcase-thumb]'));
+        const titleEl = showcase.querySelector('[data-showcase-title]');
+        const subtitleEl = showcase.querySelector('[data-showcase-subtitle]');
+        const captionEl = showcase.querySelector('[data-showcase-caption]');
+        const progressEl = showcase.querySelector('[data-showcase-progress]');
+
+        if (slides.length <= 1) return;
+
+        const intervalMs = Math.max(3000, parseInt(showcase.dataset.interval || '5000', 10));
+        let current = 0;
+        let timer = null;
+
+        const restartProgress = () => {
+            if (!progressEl) return;
+            progressEl.classList.remove('is-running');
+            void progressEl.offsetWidth; // trigger reflow for smooth restart
+            progressEl.style.animationDuration = `${intervalMs}ms`;
+            progressEl.classList.add('is-running');
+        };
+
+        const goToSlide = (nextIdx) => {
+            const target = ((nextIdx % slides.length) + slides.length) % slides.length;
+            slides.forEach((s, i) => s.classList.toggle('is-active', i === target));
+            dots.forEach((d, i) => {
+                d.classList.toggle('is-active', i === target);
+                d.setAttribute('aria-selected', i === target ? 'true' : 'false');
+            });
+            thumbs.forEach((t, i) => t.classList.toggle('is-active', i === target));
+
+            const dotMeta = dots[target];
+            if (dotMeta && captionEl && titleEl && subtitleEl) {
+                captionEl.classList.add('is-fading');
+                window.setTimeout(() => {
+                    titleEl.textContent = dotMeta.dataset.title || '';
+                    subtitleEl.textContent = dotMeta.dataset.subtitle || '';
+                    captionEl.classList.remove('is-fading');
+                }, 180);
+            }
+
+            current = target;
+            restartProgress();
+        };
+
+        const startAuto = () => {
+            stopAuto();
+            restartProgress();
+            timer = window.setInterval(() => goToSlide(current + 1), intervalMs);
+        };
+
+        const stopAuto = () => {
+            if (timer) {
+                window.clearInterval(timer);
+                timer = null;
+            }
+        };
+
+        dots.forEach((dot) => {
+            dot.addEventListener('click', () => {
+                goToSlide(parseInt(dot.dataset.showcaseDot || '0', 10));
+                startAuto();
+            });
+        });
+
+        thumbs.forEach((thumb) => {
+            thumb.addEventListener('click', () => {
+                goToSlide(parseInt(thumb.dataset.showcaseThumb || '0', 10));
+                startAuto();
+            });
+        });
+
+        showcase.addEventListener('mouseenter', stopAuto);
+        showcase.addEventListener('mouseleave', startAuto);
+
+        startAuto();
+    });
+
+    // ------------------------------------------------------------------
+    // Strict Numeric / Digit-Only Input Enforcement Across Application
+    // ------------------------------------------------------------------
+    document.querySelectorAll('[data-digits-only]').forEach((input) => {
+        const maxLen = parseInt(input.dataset.digitsOnly || input.getAttribute('maxlength') || '0', 10);
+
+        const sanitize = () => {
+            let cleaned = input.value.replace(/[^0-9]/g, '');
+            if (maxLen > 0) cleaned = cleaned.slice(0, maxLen);
+            if (input.value !== cleaned) input.value = cleaned;
+        };
+
+        input.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey || e.altKey || ALLOWED_CONTROL_KEYS.has(e.key)) return;
+            if (!/^[0-9]$/.test(e.key)) {
+                e.preventDefault();
+            }
+        });
+        input.addEventListener('input', sanitize);
+        input.addEventListener('paste', () => window.setTimeout(sanitize, 0));
+    });
+
+    document.querySelectorAll('[data-integer-only]').forEach((input) => {
+        const sanitize = () => {
+            const cleaned = input.value.replace(/[^0-9]/g, '');
+            if (input.value !== cleaned) input.value = cleaned;
+        };
+
+        input.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey || e.altKey || ALLOWED_CONTROL_KEYS.has(e.key)) return;
+            if (!/^[0-9]$/.test(e.key)) {
+                e.preventDefault();
+            }
+        });
+        input.addEventListener('input', sanitize);
+        input.addEventListener('paste', () => window.setTimeout(sanitize, 0));
+    });
+
+    document.querySelectorAll('[data-phone-only]').forEach((input) => {
+        const sanitize = () => {
+            const raw = input.value;
+            const hasPlus = raw.startsWith('+');
+            const digits = raw.replace(/[^0-9]/g, '').slice(0, 15);
+            const cleaned = (hasPlus ? '+' : '') + digits;
+            if (input.value !== cleaned) input.value = cleaned;
+        };
+
+        input.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey || e.altKey || ALLOWED_CONTROL_KEYS.has(e.key)) return;
+            if (e.key === '+' && input.selectionStart === 0 && !input.value.includes('+')) return;
+            if (!/^[0-9]$/.test(e.key)) {
+                e.preventDefault();
+            }
+        });
+        input.addEventListener('input', sanitize);
+        input.addEventListener('paste', () => window.setTimeout(sanitize, 0));
+    });
+
+    // ------------------------------------------------------------------
+    // MFA Challenge Mode Toggle (6-Digit Google Authenticator vs Recovery Code)
+    // ------------------------------------------------------------------
+    const mfaToggle = document.querySelector('[data-mfa-mode-toggle]');
+    const mfaInput = document.querySelector('[data-mfa-code-input]');
+    const mfaLabel = document.querySelector('[data-mfa-label]');
+    const mfaHelp = document.querySelector('[data-mfa-help]');
+    if (mfaToggle && mfaInput) {
+        let recoveryMode = false;
+        mfaToggle.addEventListener('click', () => {
+            recoveryMode = !recoveryMode;
+            mfaInput.value = '';
+            if (recoveryMode) {
+                mfaInput.removeAttribute('data-digits-only');
+                mfaInput.setAttribute('inputmode', 'text');
+                mfaInput.setAttribute('maxlength', '9');
+                mfaInput.setAttribute('pattern', '[A-Za-z0-9]{4}-[A-Za-z0-9]{4}');
+                mfaInput.setAttribute('placeholder', 'XXXX-XXXX');
+                mfaToggle.textContent = 'Use 6-digit authenticator code';
+                if (mfaLabel) mfaLabel.innerHTML = 'One-Time Recovery Code <span class="text-danger">*</span>';
+                if (mfaHelp) mfaHelp.textContent = 'Enter one of your saved XXXX-XXXX backup recovery codes.';
+            } else {
+                mfaInput.setAttribute('data-digits-only', '6');
+                mfaInput.setAttribute('inputmode', 'numeric');
+                mfaInput.setAttribute('maxlength', '6');
+                mfaInput.setAttribute('pattern', '[0-9]{6}');
+                mfaInput.setAttribute('placeholder', '000000');
+                mfaToggle.textContent = 'Use recovery code';
+                if (mfaLabel) mfaLabel.innerHTML = '6-Digit Google Authenticator Code <span class="text-danger">*</span>';
+                if (mfaHelp) mfaHelp.textContent = 'Enter the 6 numeric digits shown in Google Authenticator.';
+            }
+            mfaInput.focus();
+        });
+        // Re-bind dynamic filter when in TOTP numeric mode
+        mfaInput.addEventListener('input', () => {
+            if (!recoveryMode) {
+                mfaInput.value = mfaInput.value.replace(/[^0-9]/g, '').slice(0, 6);
+            } else {
+                mfaInput.value = mfaInput.value.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 9);
+            }
         });
     }
 
-    // Close drawer with Escape key
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-            closeSidebar();
-        }
+    // ------------------------------------------------------------------
+    // Password Show/Hide Toggle & Live Policy Checklist
+    // ------------------------------------------------------------------
+    document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.dataset.togglePassword;
+            const field = targetId ? document.getElementById(targetId) : null;
+            if (!field) return;
+            const isPwd = field.type === 'password';
+            field.type = isPwd ? 'text' : 'password';
+            btn.innerHTML = `<i data-lucide="${isPwd ? 'eye-off' : 'eye'}" style="width:16px;height:16px;"></i>`;
+            renderIcons();
+        });
     });
 
+    document.querySelectorAll('form[data-password-policy]').forEach((form) => {
+        const pwd = form.querySelector('[data-policy-input]');
+        const confirm = form.querySelector('[data-policy-confirm]');
+        const matchEl = form.querySelector('[data-policy-match]');
+        const minLen = parseInt(form.dataset.minLength || '6', 10);
+
+        const updateChecklist = () => {
+            if (!pwd) return;
+            const val = pwd.value || '';
+            const checks = {
+                length: val.length >= minLen,
+                letter: /[A-Za-z]/.test(val),
+                number: /[0-9]/.test(val),
+                symbol: /[^A-Za-z0-9]/.test(val),
+            };
+            Object.entries(checks).forEach(([key, ok]) => {
+                const item = form.querySelector(`[data-check="${key}"]`);
+                if (item) item.classList.toggle('is-pass', ok);
+            });
+
+            if (confirm && matchEl) {
+                if (!confirm.value) {
+                    matchEl.textContent = '';
+                    matchEl.className = 'nis-pwd-match small mt-1';
+                } else if (confirm.value === val) {
+                    matchEl.textContent = '✓ Passwords match';
+                    matchEl.className = 'nis-pwd-match small mt-1 is-ok';
+                } else {
+                    matchEl.textContent = 'Passwords do not match yet';
+                    matchEl.className = 'nis-pwd-match small mt-1 is-bad';
+                }
+            }
+        };
+
+        if (pwd) pwd.addEventListener('input', updateChecklist);
+        if (confirm) confirm.addEventListener('input', updateChecklist);
+    });
+
+    // ------------------------------------------------------------------
+    // Instant Navigation Prefetch on Hover/Touch (Super Fast Across Any Network)
+    // ------------------------------------------------------------------
+    const prefetched = new Set();
+    const prefetchUrl = (href) => {
+        if (!href || prefetched.has(href) || !href.startsWith(window.location.origin)) return;
+        prefetched.add(href);
+        const link = document.createElement('link');
+        link.rel = 'prefetch';
+        link.href = href;
+        document.head.appendChild(link);
+    };
+
+    document.querySelectorAll('a[data-prefetch]').forEach((anchor) => {
+        const trigger = () => prefetchUrl(anchor.href);
+        anchor.addEventListener('pointerenter', trigger, { once: true, passive: true });
+        anchor.addEventListener('touchstart', trigger, { once: true, passive: true });
+    });
+
+    // ------------------------------------------------------------------
     // Dynamic transfer-type conditional fields on Custody & Passport detail pages
+    // ------------------------------------------------------------------
     document.querySelectorAll('[data-transfer-type-select]').forEach((select) => {
         const updateVisibility = () => {
             const val = select.value;
@@ -93,7 +511,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
             docsContainer.appendChild(clone);
-            createIcons({ icons });
+            renderIcons();
         });
     }
 

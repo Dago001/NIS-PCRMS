@@ -5,10 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Formation;
 use App\Models\User;
 use App\Services\AuditService;
+use App\Support\NisValidation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 use Spatie\Permission\Models\Role;
 
@@ -23,9 +23,11 @@ class UserManagementController extends Controller
         $users = User::query()
             ->with(['roles', 'formation'])
             ->when($request->input('q'), function ($q, $s) {
-                $q->where('name', 'like', "%{$s}%")
-                    ->orWhere('service_number', 'like', "%{$s}%")
-                    ->orWhere('email', 'like', "%{$s}%");
+                $q->where(function ($sub) use ($s) {
+                    $sub->where('name', 'like', "%{$s}%")
+                        ->orWhere('service_number', 'like', "%{$s}%")
+                        ->orWhere('email', 'like', "%{$s}%");
+                });
             })
             ->when($request->input('status'), fn ($q, $s) => $q->where('account_status', $s))
             ->when($request->input('role'), fn ($q, $r) => $q->role($r))
@@ -37,6 +39,7 @@ class UserManagementController extends Controller
             'users' => $users,
             'roles' => Role::orderBy('name')->get(),
             'formations' => Formation::where('is_active', true)->orderBy('name')->get(),
+            'passwordMinLength' => NisValidation::passwordMinLength(),
         ]);
     }
 
@@ -44,24 +47,22 @@ class UserManagementController extends Controller
     {
         abort_unless($request->user()->can('users.manage'), 403);
 
-        $minLen = max(12, (int) config('nis.security.password_min_length', 12));
-
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
-            'service_number' => ['required', 'string', 'max:50', 'unique:users,service_number'],
+            'service_number' => NisValidation::nisNumberRules(required: true, unique: true),
             'rank' => ['required', 'string', 'max:80'],
             'department' => ['required', 'string', 'max:120'],
             'unit' => ['required', 'string', 'max:120'],
             'formation_id' => ['nullable', 'integer', 'exists:formations,id'],
             'email' => ['required', 'email', 'max:160', 'unique:users,email'],
             'role' => ['required', 'string', 'exists:roles,name'],
-            'password' => ['required', 'confirmed', Password::min($minLen)->mixedCase()->numbers()->symbols()],
+            'password' => NisValidation::passwordRules(confirmed: true),
             'must_change_password' => ['nullable', 'boolean'],
-        ]);
+        ], NisValidation::messages());
 
         $officer = User::create([
             'name' => trim($validated['name']),
-            'service_number' => strtoupper(trim($validated['service_number'])),
+            'service_number' => trim($validated['service_number']),
             'rank' => trim($validated['rank']),
             'department' => trim($validated['department']),
             'unit' => trim($validated['unit']),
@@ -71,7 +72,8 @@ class UserManagementController extends Controller
             'account_status' => 'active',
             'email_verified_at' => now(),
             'password_changed_at' => now(),
-            'must_change_password' => (bool) ($validated['must_change_password'] ?? true),
+            // All first-time logins must change their initial password and enrol Google Authenticator
+            'must_change_password' => true,
             'created_by' => $request->user()->id,
         ]);
 
@@ -91,7 +93,7 @@ class UserManagementController extends Controller
             actor: $request->user()
         );
 
-        return back()->with('success', "Officer account {$officer->display_identity} created successfully.");
+        return back()->with('success', "Officer account {$officer->display_identity} created successfully. First login will require password change and Google Authenticator setup.");
     }
 
     public function update(Request $request, User $user): RedirectResponse
@@ -107,8 +109,13 @@ class UserManagementController extends Controller
             'account_status' => ['required', 'in:active,inactive,suspended,locked'],
         ]);
 
-        if ($user->id === $request->user()->id && $validated['account_status'] !== 'active') {
-            return back()->withErrors(['account_status' => 'You cannot deactivate or suspend your own active administrator account.']);
+        if ($user->id === $request->user()->id) {
+            if ($validated['account_status'] !== 'active') {
+                return back()->withErrors(['account_status' => 'You cannot deactivate or suspend your own active administrator account.']);
+            }
+            if ($validated['role'] !== $user->primary_role_name) {
+                return back()->withErrors(['role' => 'You cannot downgrade or change your own active role.']);
+            }
         }
 
         $old = [
@@ -118,9 +125,9 @@ class UserManagementController extends Controller
         ];
 
         $updates = [
-            'rank' => $validated['rank'],
-            'department' => $validated['department'],
-            'unit' => $validated['unit'],
+            'rank' => trim($validated['rank']),
+            'department' => trim($validated['department']),
+            'unit' => trim($validated['unit']),
             'formation_id' => $validated['formation_id'] ?? null,
             'account_status' => $validated['account_status'],
         ];
@@ -150,10 +157,9 @@ class UserManagementController extends Controller
     {
         abort_unless($request->user()->can('users.manage'), 403);
 
-        $minLen = max(12, (int) config('nis.security.password_min_length', 12));
         $validated = $request->validate([
-            'temporary_password' => ['required', 'string', Password::min($minLen)->mixedCase()->numbers()->symbols()],
-        ]);
+            'temporary_password' => NisValidation::passwordRules(confirmed: false),
+        ], NisValidation::messages());
 
         $user->update([
             'password' => Hash::make($validated['temporary_password']),

@@ -99,11 +99,29 @@ class User extends Authenticatable
             return true;
         }
 
-        if (! config('nis.security.enforce_mfa')) {
+        if (! config('nis.security.enforce_mfa', true)) {
             return false;
         }
 
+        if (config('nis.security.mfa_required_all_users', true)) {
+            return true;
+        }
+
         return $this->hasAnyRole(config('nis.security.mfa_required_roles', []));
+    }
+
+    public function cachedUnreadNotificationsCount(): int
+    {
+        return \Illuminate\Support\Facades\Cache::remember(
+            "user:{$this->id}:unread_notifications_count",
+            30,
+            fn () => $this->unreadNotifications()->count()
+        );
+    }
+
+    public function clearUnreadNotificationsCache(): void
+    {
+        \Illuminate\Support\Facades\Cache::forget("user:{$this->id}:unread_notifications_count");
     }
 
     public function getDisplayIdentityAttribute(): string

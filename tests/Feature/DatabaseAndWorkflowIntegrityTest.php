@@ -35,7 +35,7 @@ class DatabaseAndWorkflowIntegrityTest extends TestCase
 
         $this->admin = User::create([
             'name' => 'Admin Test',
-            'service_number' => 'NIS/DB/001',
+            'service_number' => '40001',
             'rank' => 'DCI',
             'department' => 'ICT',
             'unit' => 'DFU',
@@ -47,7 +47,7 @@ class DatabaseAndWorkflowIntegrityTest extends TestCase
 
         $this->records = User::create([
             'name' => 'Records Test',
-            'service_number' => 'NIS/DB/002',
+            'service_number' => '40002',
             'rank' => 'CSI',
             'department' => 'Records',
             'unit' => 'DFU',

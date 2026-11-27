@@ -7,6 +7,7 @@ use App\Models\LoginHistory;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\AuditService;
+use App\Support\NisValidation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -27,55 +28,54 @@ class LoginController extends Controller
     public function login(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'identifier' => ['required', 'string', 'max:160'],
+            'username' => NisValidation::nisNumberRules(required: true),
             'password' => ['required', 'string', 'max:200'],
-        ]);
+        ], NisValidation::messages());
 
-        $identifier = trim($validated['identifier']);
-        $throttleKey = Str::transliterate(strtolower($identifier).'|'.$request->ip());
+        $nisNumber = trim($validated['username']);
+        $throttleKey = Str::transliterate($nisNumber.'|'.$request->ip());
 
         $maxAttempts = max(3, (int) SystemSetting::getValue('max_login_attempts', config('nis.security.max_login_attempts', 5)));
         $lockoutMinutes = max(5, (int) SystemSetting::getValue('lockout_minutes', config('nis.security.lockout_minutes', 15)));
 
         if (RateLimiter::tooManyAttempts($throttleKey, $maxAttempts)) {
             $seconds = RateLimiter::availableIn($throttleKey);
-            $this->recordLoginAttempt(null, $identifier, $request, 'locked', 'IP/identifier rate limit exceeded');
+            $this->recordLoginAttempt(null, $nisNumber, $request, 'locked', 'IP/NIS number rate limit exceeded');
 
             return back()->withErrors([
-                'identifier' => "Too many failed sign-in attempts. Please wait {$seconds} seconds before trying again.",
-            ])->onlyInput('identifier');
+                'username' => "Too many failed sign-in attempts. Please wait {$seconds} seconds before trying again.",
+            ])->onlyInput('username');
         }
 
-        // Allow login by official email OR NIS service number (always individual officer account)
+        // Strict authentication by individual 5-digit NIS Service Number only
         $user = User::query()
-            ->where('email', strtolower($identifier))
-            ->orWhere('service_number', strtoupper($identifier))
+            ->where('service_number', $nisNumber)
             ->first();
 
         if (! $user) {
             RateLimiter::hit($throttleKey, $lockoutMinutes * 60);
-            $this->recordLoginAttempt(null, $identifier, $request, 'failed', 'Invalid credentials');
+            $this->recordLoginAttempt(null, $nisNumber, $request, 'failed', 'Invalid credentials');
 
             return back()->withErrors([
-                'identifier' => 'The provided credentials do not match our officer records.',
-            ])->onlyInput('identifier');
+                'username' => 'The provided NIS number or password does not match our officer records.',
+            ])->onlyInput('username');
         }
 
         if ($user->isLocked()) {
             $until = $user->locked_until?->diffForHumans() ?? 'administrator review';
-            $this->recordLoginAttempt($user, $identifier, $request, 'locked', 'Account currently locked');
+            $this->recordLoginAttempt($user, $nisNumber, $request, 'locked', 'Account currently locked');
 
             return back()->withErrors([
-                'identifier' => "This officer account is temporarily locked ({$until}). Contact the System Administrator if assistance is required.",
-            ])->onlyInput('identifier');
+                'username' => "This officer account is temporarily locked ({$until}). Contact the System Administrator if assistance is required.",
+            ])->onlyInput('username');
         }
 
         if (! $user->isActive()) {
-            $this->recordLoginAttempt($user, $identifier, $request, 'failed', "Account status is {$user->account_status}");
+            $this->recordLoginAttempt($user, $nisNumber, $request, 'failed', "Account status is {$user->account_status}");
 
             return back()->withErrors([
-                'identifier' => 'This officer account is inactive or suspended. Contact the System Administrator.',
-            ])->onlyInput('identifier');
+                'username' => 'This officer account is inactive or suspended. Contact the System Administrator.',
+            ])->onlyInput('username');
         }
 
         if (! Hash::check($validated['password'], $user->password)) {
@@ -88,7 +88,7 @@ class LoginController extends Controller
             }
             $user->update($updates);
 
-            $this->recordLoginAttempt($user, $identifier, $request, $attempts >= $maxAttempts ? 'locked' : 'failed', 'Incorrect password');
+            $this->recordLoginAttempt($user, $nisNumber, $request, $attempts >= $maxAttempts ? 'locked' : 'failed', 'Incorrect password');
 
             $this->audit->log(
                 category: 'auth',
@@ -100,8 +100,8 @@ class LoginController extends Controller
             );
 
             return back()->withErrors([
-                'identifier' => 'The provided credentials do not match our officer records.',
-            ])->onlyInput('identifier');
+                'username' => 'The provided NIS number or password does not match our officer records.',
+            ])->onlyInput('username');
         }
 
         // Successful primary authentication
@@ -115,25 +115,34 @@ class LoginController extends Controller
 
         Auth::login($user, false); // No persistent remember-me cookies on government records terminal
         $request->session()->regenerate();
-        $request->session()->put('mfa_verified', ! $user->mfa_enabled);
+        $request->session()->put('mfa_verified', ! $user->mfa_enabled && ! $user->requiresMfa());
 
-        $this->recordLoginAttempt($user, $identifier, $request, 'success', null);
+        $this->recordLoginAttempt($user, $nisNumber, $request, 'success', null);
 
         $this->audit->log(
             category: 'auth',
             action: 'login_success',
-            description: "Officer {$user->display_identity} signed in.",
+            description: "Officer {$user->display_identity} passed primary authentication.",
             auditable: $user,
-            metadata: ['mfa_enabled' => $user->mfa_enabled],
+            metadata: ['mfa_enabled' => $user->mfa_enabled, 'must_change_password' => $user->must_change_password],
             actor: $user
         );
 
+        // First-time onboarding: Step 1 (Change Initial Password) -> Step 2 (Google Authenticator Enrolment)
+        if ($user->must_change_password && ! $user->mfa_enabled) {
+            return redirect()->route('password.change')
+                ->with('warning', 'First-time sign-in: please set your personal password first, then link Google Authenticator.');
+        }
+
+        // Returning officer with Google Authenticator enrolled -> require 6-digit TOTP verification before dashboard
         if ($user->mfa_enabled) {
             return redirect()->route('mfa.challenge');
         }
 
+        // Officer not yet enrolled in mandatory Google Authenticator
         if ($user->requiresMfa()) {
-            return redirect()->route('mfa.setup');
+            return redirect()->route('mfa.setup')
+                ->with('warning', 'Please link Google Authenticator to complete your account security setup.');
         }
 
         if ($user->must_change_password) {
@@ -147,7 +156,7 @@ class LoginController extends Controller
     {
         $user = $request->user();
         if ($user) {
-            $this->recordLoginAttempt($user, $user->email, $request, 'logout', null);
+            $this->recordLoginAttempt($user, $user->service_number, $request, 'logout', null);
             $this->audit->log(
                 category: 'auth',
                 action: 'logout',

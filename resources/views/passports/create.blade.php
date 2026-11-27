@@ -283,8 +283,8 @@
                     <input type="text" id="handing_over_officer_rank" name="handing_over_officer_rank" value="{{ old('handing_over_officer_rank') }}" class="form-control">
                 </div>
                 <div class="col-6 col-md-3">
-                    <label for="handing_over_officer_service_no" class="form-label">Handing-Over Service No.</label>
-                    <input type="text" id="handing_over_officer_service_no" name="handing_over_officer_service_no" value="{{ old('handing_over_officer_service_no') }}" class="form-control nis-mono">
+                    <label for="handing_over_officer_service_no" class="form-label">Handing-Over NIS No. (5 Digits)</label>
+                    <input type="text" id="handing_over_officer_service_no" name="handing_over_officer_service_no" value="{{ old('handing_over_officer_service_no') }}" class="form-control nis-mono" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" data-digits-only="5" placeholder="e.g. 10004">
                 </div>
                 <div class="col-12 col-md-3">
                     <label for="handover_reference" class="form-label">Handover Reference</label>

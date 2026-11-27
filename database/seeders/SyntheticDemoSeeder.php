@@ -35,13 +35,13 @@ class SyntheticDemoSeeder extends Seeder
         $demoPassword = Hash::make('NisDemo#2026!Secure');
 
         $officersSpec = [
-            ['System Administrator', 'NIS/DFU/0001', 'Deputy Comptroller of Immigration', 'Amina Bello-Sadiq', 'admin@nis-pcrms.local'],
-            ['Unit Commander', 'NIS/DFU/0002', 'Assistant Comptroller of Immigration', 'Chukwuemeka Okafor', 'commander@nis-pcrms.local'],
-            ['Records Officer', 'NIS/DFU/0003', 'Chief Superintendent of Immigration', 'Folake Adeyemi', 'records@nis-pcrms.local'],
-            ['Custody Officer', 'NIS/DFU/0004', 'Superintendent of Immigration', 'Ibrahim Danjuma', 'custody@nis-pcrms.local'],
-            ['Investigating Officer', 'NIS/DFU/0005', 'Deputy Superintendent of Immigration', 'Ngozi Eze-Nwosu', 'investigator@nis-pcrms.local'],
-            ['Release Officer', 'NIS/DFU/0006', 'Assistant Superintendent of Immigration I', 'Tunde Ogunleye', 'release@nis-pcrms.local'],
-            ['Audit Officer', 'NIS/DFU/0007', 'Chief Superintendent of Immigration', 'Zainab Abdullahi', 'audit@nis-pcrms.local'],
+            ['System Administrator', '10001', 'Deputy Comptroller of Immigration', 'Amina Bello-Sadiq', 'admin@nis-pcrms.local'],
+            ['Unit Commander', '10002', 'Assistant Comptroller of Immigration', 'Chukwuemeka Okafor', 'commander@nis-pcrms.local'],
+            ['Records Officer', '10003', 'Chief Superintendent of Immigration', 'Folake Adeyemi', 'records@nis-pcrms.local'],
+            ['Custody Officer', '10004', 'Superintendent of Immigration', 'Ibrahim Danjuma', 'custody@nis-pcrms.local'],
+            ['Investigating Officer', '10005', 'Deputy Superintendent of Immigration', 'Ngozi Eze-Nwosu', 'investigator@nis-pcrms.local'],
+            ['Release Officer', '10006', 'Assistant Superintendent of Immigration I', 'Tunde Ogunleye', 'release@nis-pcrms.local'],
+            ['Audit Officer', '10007', 'Chief Superintendent of Immigration', 'Zainab Abdullahi', 'audit@nis-pcrms.local'],
         ];
 
         $users = [];
@@ -59,7 +59,7 @@ class SyntheticDemoSeeder extends Seeder
                     'account_status' => 'active',
                     'email_verified_at' => now(),
                     'password_changed_at' => now(),
-                    'must_change_password' => false,
+                    'must_change_password' => true,
                 ]
             );
             $u->syncRoles([$role]);

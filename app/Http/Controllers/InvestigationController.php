@@ -31,21 +31,24 @@ class InvestigationController extends Controller
             ->withCount(['passports', 'documents', 'notes'])
             ->when($request->input('status'), fn ($q, $s) => $q->where('status', $s))
             ->when($request->input('q'), function ($q, $search) {
-                $q->where('case_reference', 'like', "%{$search}%")
-                    ->orWhere('title', 'like', "%{$search}%")
-                    ->orWhere('nature_of_investigation', 'like', "%{$search}%");
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('case_reference', 'like', "%{$search}%")
+                        ->orWhere('title', 'like', "%{$search}%")
+                        ->orWhere('nature_of_investigation', 'like', "%{$search}%");
+                });
             })
             ->latest()
             ->paginate(15)
             ->withQueryString();
 
         $activeHoldsCount = InvestigationPassport::where('hold_active', true)->count();
+        $canCreate = $request->user()->can('investigations.create');
 
         return view('investigations.index', [
             'cases' => $cases,
             'activeHoldsCount' => $activeHoldsCount,
-            'officers' => User::where('account_status', 'active')->orderBy('name')->get(),
-            'passports' => Passport::where('is_draft', false)->whereNotIn('operational_status', ['released'])->with('holder')->latest()->limit(100)->get(),
+            'officers' => $canCreate ? User::where('account_status', 'active')->select(['id', 'name', 'rank', 'service_number'])->orderBy('name')->get() : collect(),
+            'passports' => $canCreate ? Passport::where('is_draft', false)->whereNotIn('operational_status', ['released'])->with('holder')->latest()->limit(100)->get() : collect(),
         ]);
     }
 

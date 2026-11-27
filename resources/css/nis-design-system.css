@@ -893,25 +893,608 @@ textarea:focus-visible {
 .nis-alert-warning { background: var(--nis-warning-bg); border-color: var(--nis-warning-border); color: var(--nis-warning); }
 .nis-alert-info    { background: var(--nis-info-bg); border-color: var(--nis-info-border); color: var(--nis-info); }
 
-/* Auth Pages (Dedicated Government Sign-In Layout) */
-.nis-auth-page {
-    min-height: 100vh;
+/* ==========================================================================
+   Official NIS Brand Logo Marks
+   ========================================================================== */
+.nis-logo-img {
+    display: block;
+    object-fit: contain;
+    background: var(--nis-white);
+    border-radius: 6px;
+    padding: 2px;
+    border: 1px solid rgba(32, 112, 39, 0.2);
+    flex-shrink: 0;
+}
+
+.nis-logo-xs { width: 30px; height: 30px; }
+.nis-logo-sm { width: 36px; height: 36px; }
+.nis-logo-md { width: 44px; height: 44px; }
+
+/* ==========================================================================
+   Animated Multi-Image Showcase & Dedicated Auth Shell (Desktop Split + Mobile App)
+   ========================================================================== */
+.nis-auth-body {
     background-color: var(--nis-bg);
+}
+
+.nis-auth-shell {
+    min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    background-color: var(--nis-bg);
+}
+
+.nis-auth-media-col {
+    position: relative;
+    width: 100%;
+    height: 230px;
+    flex-shrink: 0;
+    overflow: hidden;
+    background: #122416;
+}
+
+.nis-auth-form-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    padding: 20px 14px;
+    justify-content: flex-start;
+    padding: 0 14px 28px;
+    position: relative;
+    z-index: 3;
+    margin-top: -24px;
 }
 
 .nis-auth-box {
     width: 100%;
-    max-width: 440px;
+    max-width: 450px;
     background: var(--nis-white);
-    border: 1px solid var(--nis-border-strong);
+    border: 1px solid var(--nis-border);
     border-top: 4px solid var(--nis-green);
+    border-radius: 18px;
+    padding: 22px 20px;
+    box-shadow: 0 12px 32px rgba(18, 40, 22, 0.12);
+}
+
+.nis-auth-footer {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--nis-text-muted);
+    max-width: 450px;
+    padding: 0 8px;
+}
+
+.nis-auth-hint {
+    background: var(--nis-surface-subtle);
+    border: 1px solid var(--nis-border);
     border-radius: var(--nis-radius);
-    padding: 26px 24px;
+    padding: 10px 12px;
+}
+
+@media (min-width: 992px) {
+    .nis-auth-shell {
+        flex-direction: row;
+    }
+
+    .nis-auth-media-col {
+        width: 54%;
+        height: auto;
+        min-height: 100vh;
+    }
+
+    .nis-auth-form-col {
+        width: 46%;
+        margin-top: 0;
+        justify-content: center;
+        padding: 32px 28px;
+    }
+
+    .nis-auth-box {
+        border-radius: var(--nis-radius);
+        padding: 28px 26px;
+        box-shadow: 0 8px 24px rgba(18, 40, 22, 0.08);
+    }
+}
+
+/* Animated Showcase Component */
+.nis-auth-showcase {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 230px;
+    overflow: hidden;
+    background: #102415;
+    color: var(--nis-white);
+}
+
+.nis-auth-showcase.is-compact {
+    min-height: 360px;
+    border-radius: var(--nis-radius);
+}
+
+.nis-showcase-slides {
+    position: absolute;
+    inset: 0;
+}
+
+.nis-showcase-slide {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    z-index: 0;
+    transition: opacity 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: opacity, transform;
+}
+
+.nis-showcase-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform: scale(1);
+}
+
+.nis-showcase-slide.is-active {
+    opacity: 1;
+    z-index: 1;
+}
+
+.nis-showcase-slide.is-active img {
+    animation: nisKenBurns 6.2s ease-out forwards;
+}
+
+@keyframes nisKenBurns {
+    0%   { transform: scale(1.0) translate3d(0, 0, 0); }
+    100% { transform: scale(1.08) translate3d(-1.2%, -0.8%, 0); }
+}
+
+.nis-showcase-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background:
+        linear-gradient(180deg, rgba(11, 31, 15, 0.68) 0%, rgba(11, 31, 15, 0.22) 42%, rgba(10, 26, 13, 0.86) 100%);
+    pointer-events: none;
+}
+
+.nis-showcase-content {
+    position: relative;
+    z-index: 3;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 16px 18px 34px;
+}
+
+@media (min-width: 992px) {
+    .nis-showcase-content {
+        padding: 28px 32px;
+    }
+}
+
+.nis-auth-showcase.is-compact .nis-showcase-content {
+    padding: 18px 20px;
+}
+
+.nis-showcase-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.nis-showcase-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.nis-showcase-org {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--nis-white);
+    line-height: 1.2;
+}
+
+.nis-showcase-unit {
+    font-size: 11.5px;
+    color: #D2E6D5;
+    line-height: 1.2;
+}
+
+.nis-showcase-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(32, 112, 39, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: var(--nis-white);
+    backdrop-filter: blur(6px);
+}
+
+.nis-showcase-caption {
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.nis-showcase-caption.is-fading {
+    opacity: 0;
+    transform: translateY(6px);
+}
+
+.nis-showcase-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--nis-white);
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+}
+
+@media (min-width: 992px) {
+    .nis-showcase-title {
+        font-size: 24px;
+    }
+}
+
+.nis-showcase-subtitle {
+    font-size: 12.5px;
+    color: #E2EFE4;
+    margin-top: 2px;
+}
+
+.nis-showcase-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.nis-showcase-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nis-showcase-dot {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.42);
+    cursor: pointer;
+    transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.nis-showcase-dot.is-active {
+    width: 24px;
+    background: #5EE06A;
+}
+
+.nis-showcase-progress {
+    flex: 1;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.24);
+    border-radius: 999px;
+    overflow: hidden;
+    max-width: 180px;
+}
+
+.nis-showcase-progress-bar {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: #5EE06A;
+    border-radius: 999px;
+}
+
+.nis-showcase-progress-bar.is-running {
+    animation: nisShowcaseProgress 5s linear forwards;
+}
+
+@keyframes nisShowcaseProgress {
+    from { width: 0%; }
+    to   { width: 100%; }
+}
+
+.nis-showcase-thumbs {
+    display: none;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+@media (min-width: 992px) {
+    .nis-showcase-thumbs {
+        display: flex;
+    }
+}
+
+.nis-showcase-thumb {
+    width: 56px;
+    height: 40px;
+    padding: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    background: #0E1F12;
+    cursor: pointer;
+    opacity: 0.72;
+    transition: opacity 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.nis-showcase-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.nis-showcase-thumb:hover,
+.nis-showcase-thumb.is-active {
+    opacity: 1;
+    border-color: #5EE06A;
+    transform: translateY(-2px);
+}
+
+/* Onboarding Step Indicator & Password Checklist */
+.nis-onboarding-steps {
+    display: flex;
+    gap: 8px;
+}
+
+.nis-onboarding-step {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: var(--nis-radius-sm);
+    border: 1px solid var(--nis-border);
+    background: var(--nis-surface-subtle);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--nis-text-muted);
+}
+
+.nis-onboarding-step.is-active {
+    border-color: var(--nis-green);
+    background: var(--nis-green-soft);
+    color: var(--nis-green-dark);
+}
+
+.nis-onboarding-step.is-done {
+    border-color: var(--nis-green-border);
+    background: #ECFDF3;
+    color: #027A48;
+}
+
+.nis-step-num {
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--nis-border);
+    color: var(--nis-charcoal);
+    flex-shrink: 0;
+}
+
+.nis-onboarding-step.is-active .nis-step-num,
+.nis-onboarding-step.is-done .nis-step-num {
+    background: var(--nis-green);
+    color: var(--nis-white);
+}
+
+.nis-pwd-toggle {
+    border-color: var(--nis-border-strong);
+    color: var(--nis-text-secondary);
+    background: var(--nis-surface-subtle);
+}
+
+.nis-pwd-toggle:hover {
+    background: var(--nis-bg);
+    color: var(--nis-green-dark);
+    border-color: var(--nis-border-strong);
+}
+
+.nis-pwd-checklist {
+    list-style: none;
+    padding: 8px 10px;
+    background: var(--nis-surface-subtle);
+    border: 1px solid var(--nis-border);
+    border-radius: var(--nis-radius-sm);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--nis-text-secondary);
+}
+
+.nis-pwd-checklist li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nis-pwd-checklist li::before {
+    content: "○";
+    font-weight: 700;
+    color: var(--nis-text-muted);
+}
+
+.nis-pwd-checklist li.is-pass {
+    color: var(--nis-green-dark);
+    font-weight: 600;
+}
+
+.nis-pwd-checklist li.is-pass::before {
+    content: "✓";
+    color: var(--nis-green);
+}
+
+.nis-pwd-match.is-ok { color: var(--nis-green-dark); font-weight: 600; }
+.nis-pwd-match.is-bad { color: var(--nis-danger); font-weight: 600; }
+
+/* ==========================================================================
+   Native Mobile App Experience (< 992px)
+   ========================================================================== */
+.nis-mobile-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1030;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--nis-border);
+    box-shadow: 0 -4px 18px rgba(16, 24, 18, 0.08);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    min-height: 62px;
+}
+
+.nis-tabbar-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 46px;
+    padding: 4px 2px;
+    border: none;
+    background: transparent;
+    color: var(--nis-text-secondary);
+    text-decoration: none;
+    font-size: 10.5px;
+    font-weight: 600;
+    border-radius: 10px;
+    transition: color 0.15s ease, transform 0.12s ease, background-color 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.nis-tabbar-item svg {
+    width: 20px;
+    height: 20px;
+}
+
+.nis-tabbar-item:active {
+    transform: scale(0.94);
+}
+
+.nis-tabbar-item.is-active {
+    color: var(--nis-green);
+    background: var(--nis-green-soft);
+}
+
+.nis-tabbar-fab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    text-decoration: none;
+    color: var(--nis-green-dark);
+    font-size: 10.5px;
+    font-weight: 700;
+    margin-top: -20px;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.nis-tabbar-fab-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--nis-green) 0%, var(--nis-green-dark) 100%);
+    color: var(--nis-white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(32, 112, 39, 0.36);
+    border: 3px solid var(--nis-white);
+    transition: transform 0.14s ease;
+}
+
+.nis-tabbar-fab-circle svg {
+    width: 22px;
+    height: 22px;
+}
+
+.nis-tabbar-fab:active .nis-tabbar-fab-circle {
+    transform: scale(0.92);
+}
+
+@media (max-width: 991.98px) {
+    .nis-topbar {
+        min-height: 56px;
+        padding: calc(6px + env(safe-area-inset-top, 0px)) 12px 6px;
+        box-shadow: 0 2px 10px rgba(16, 24, 18, 0.05);
+    }
+
+    .nis-main-content {
+        padding: 14px 12px calc(86px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .nis-panel {
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(16, 24, 18, 0.04);
+    }
+
+    .nis-panel-header {
+        border-radius: 12px 12px 0 0;
+    }
+
+    .nis-kpi-tile {
+        border-radius: 12px;
+        box-shadow: 0 1px 6px rgba(16, 24, 18, 0.04);
+    }
+
+    .nis-sidebar {
+        width: min(84vw, 300px);
+        box-shadow: 6px 0 28px rgba(0, 0, 0, 0.28);
+    }
+
+    .nis-nav-link {
+        min-height: 44px;
+        font-size: 14px;
+    }
+
+    /* Prevent iOS Safari input zoom & enforce mobile 44px tap targets */
+    .form-control,
+    .form-select {
+        font-size: 16px;
+        min-height: 44px;
+    }
+
+    .btn-nis-primary,
+    .btn-nis-secondary,
+    .btn-nis-danger {
+        min-height: 44px;
+        border-radius: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nis-showcase-slide.is-active img,
+    .nis-showcase-progress-bar.is-running {
+        animation: none !important;
+    }
+
+    .nis-showcase-slide {
+        transition: opacity 0.2s linear;
+    }
 }
 
 /* QR Camera Viewport */
@@ -944,6 +1527,7 @@ textarea:focus-visible {
 @media print {
     .nis-sidebar,
     .nis-topbar,
+    .nis-mobile-tabbar,
     .no-print {
         display: none !important;
     }

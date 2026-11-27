@@ -59,27 +59,36 @@ class CustodyController extends Controller
             ])
             ->when($request->input('type'), fn ($q, $type) => $q->where('transaction_type', $type))
             ->when($request->input('q'), function ($q, $search) {
-                $q->where('transaction_ref', 'like', "%{$search}%")
-                    ->orWhereHas('passport', fn ($pq) => $pq->where('tracking_number', 'like', "%{$search}%"));
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('transaction_ref', 'like', "%{$search}%")
+                        ->orWhereHas('passport', fn ($pq) => $pq->where('tracking_number', 'like', "%{$search}%"));
+                });
             })
             ->latest('transaction_at')
             ->paginate(20)
             ->withQueryString();
 
-        $eligiblePassports = Passport::query()
-            ->with(['holder', 'currentStorageLocation', 'currentCustodian'])
-            ->where('is_draft', false)
-            ->whereNotIn('operational_status', ['released'])
-            ->latest()
-            ->limit(100)
-            ->get();
+        $canInitiate = $request->user()->can('custody.initiate');
+        $canReturn = $request->user()->can('custody.return') || $request->user()->can('storage.assign');
 
-        $availableEnvelopes = StorageEnvelope::query()
-            ->with('box.shelf.cabinet.room')
-            ->where('is_active', true)
-            ->whereDoesntHave('activeLocation')
-            ->limit(100)
-            ->get();
+        $eligiblePassports = $canInitiate
+            ? Passport::query()
+                ->with(['holder', 'currentStorageLocation', 'currentCustodian'])
+                ->where('is_draft', false)
+                ->whereNotIn('operational_status', ['released'])
+                ->latest()
+                ->limit(100)
+                ->get()
+            : collect();
+
+        $availableEnvelopes = $canReturn
+            ? StorageEnvelope::query()
+                ->with('box.shelf.cabinet.room')
+                ->where('is_active', true)
+                ->whereDoesntHave('activeLocation')
+                ->limit(100)
+                ->get()
+            : collect();
 
         return view('custody.index', [
             'pendingAcknowledgements' => $pendingAcknowledgements,
@@ -88,10 +97,10 @@ class CustodyController extends Controller
             'transactions' => $transactions,
             'eligiblePassports' => $eligiblePassports,
             'availableEnvelopes' => $availableEnvelopes,
-            'officers' => User::where('account_status', 'active')->orderBy('name')->get(),
-            'formations' => Formation::where('is_active', true)->orderBy('name')->get(),
-            'foreignAgencies' => ForeignAgency::where('is_active', true)->orderBy('name')->get(),
-            'diplomaticMissions' => DiplomaticMission::where('is_active', true)->orderBy('name')->get(),
+            'officers' => $canInitiate ? User::where('account_status', 'active')->select(['id', 'name', 'rank', 'service_number'])->orderBy('name')->get() : collect(),
+            'formations' => $canInitiate ? Formation::where('is_active', true)->select(['id', 'name', 'code'])->orderBy('name')->get() : collect(),
+            'foreignAgencies' => $canInitiate ? ForeignAgency::where('is_active', true)->select(['id', 'name', 'code'])->orderBy('name')->get() : collect(),
+            'diplomaticMissions' => $canInitiate ? DiplomaticMission::where('is_active', true)->select(['id', 'name', 'code'])->orderBy('name')->get() : collect(),
             'transactionTypes' => CustodyTransactionType::options(),
         ]);
     }
